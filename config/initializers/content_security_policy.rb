@@ -25,8 +25,9 @@ Rails.application.configure do
     policy.style_src   :self, :unsafe_inline
   end
 
-  # importmap が出力するインラインスクリプトに nonce を付ける
-  config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
+  # importmap が出力するインラインスクリプトに nonce を付ける。
+  # リクエストごとの乱数にする（Turbo は csp_meta_tag の値を引き継ぐ）
+  config.content_security_policy_nonce_generator = ->(_request) { SecureRandom.base64(16) }
   config.content_security_policy_nonce_directives = %w[script-src]
 
   # Report violations without enforcing the policy.

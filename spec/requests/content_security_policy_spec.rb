@@ -25,6 +25,16 @@ RSpec.describe 'Content Security Policy' do
     expect(response.body).to include(%(<script type="importmap" data-turbo-track="reload" nonce="#{nonce}">))
   end
 
+  it 'uses a random nonce even before a session exists, and a new one per request' do
+    nonces = Array.new(2) do
+      get new_receipt_path
+      response.headers['Content-Security-Policy-Report-Only'][/'nonce-([^']*)'/, 1]
+    end
+
+    expect(nonces).to all(be_present)
+    expect(nonces.uniq.size).to eq(2)
+  end
+
   it 'sends the policy on public pages' do
     get new_receipt_path
 
