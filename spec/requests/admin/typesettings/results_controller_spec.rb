@@ -25,6 +25,19 @@ RSpec.describe Admin::Typesettings::ResultsController do
       FileUtils.rm_f(typesetting.file_path.to_s)
     end
 
+    it '変換結果を管理画面と別のオリジンで扱わせるため、CSP の sandbox を付ける' do
+      typesetting = Typesetting.create!(user:, original_filename: 'sample.txt')
+      FileUtils.mkdir_p(File.dirname(typesetting.file_path))
+      File.binwrite(typesetting.file_path, '<h1 class="title"><script>x</script></h1>'.encode('Shift_JIS').b)
+
+      get admin_typesetting_results_url(typesetting)
+
+      expect(response.headers['Content-Security-Policy']).to eq('sandbox')
+      expect(response.headers['Content-Security-Policy-Report-Only']).to be_nil
+    ensure
+      FileUtils.rm_f(typesetting.file_path.to_s)
+    end
+
     it '結果ファイルが存在しない場合は500ではなく一覧へリダイレクトする' do
       typesetting = Typesetting.create!(user:, original_filename: 'test.txt')
 

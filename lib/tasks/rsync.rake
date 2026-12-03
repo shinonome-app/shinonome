@@ -24,8 +24,13 @@ namespace :rsync do
     puts "User: #{user}"
     puts "Key: #{key_file}"
 
-    # SSH接続テスト
-    if system("ssh -i #{key_file} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null #{user}@#{host} 'echo Connection successful'")
+    # SSH接続テスト（転送時と同じ方法でホスト鍵を検証する）
+    transferer = WorkfileTransferer.new
+    transferer.prepare_known_hosts
+    strict = transferer.pinned_host_key? ? 'yes' : 'accept-new'
+    if system('ssh', '-i', key_file,
+              '-o', "StrictHostKeyChecking=#{strict}", '-o', "UserKnownHostsFile=#{transferer.known_hosts_file}",
+              "#{user}@#{host}", 'echo Connection successful')
       puts '✅ 接続成功！'
     else
       puts '❌ 接続失敗'

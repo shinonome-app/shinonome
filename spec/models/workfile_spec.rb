@@ -325,6 +325,14 @@ RSpec.describe Workfile do
     let(:work) { create(:work) }
 
     describe 'filename validation' do
+      it '検証を通らない経路でも、DB の CHECK 制約で不正なファイル名を拒否する' do
+        workfile = create(:workfile, work: work)
+
+        expect do
+          workfile.update_columns(filename: 'x;touch tmp/marker;echo') # rubocop:disable Rails/SkipsModelValidations
+        end.to raise_error(ActiveRecord::StatementInvalid, /workfiles_filename_format/)
+      end
+
       it '正常なファイル名を受け入れる' do
         workfile = build(:workfile, work: work, filename: 'normal_file.txt')
         expect(workfile).to be_valid
@@ -347,7 +355,7 @@ RSpec.describe Workfile do
 
       it '許可されていない文字を含むファイル名を拒否する' do
         ['<script>', 'file>test', 'file&test', 'file"test', "file'test", 'file|test', 'file:test',
-         '日本語.txt', 'file name.txt', 'file(1).txt', 'file[1].txt'].each do |invalid_filename|
+         '日本語.txt', 'file name.txt', 'file(1).txt', 'file[1].txt', '.', '..', '.hidden', '-rf'].each do |invalid_filename|
           workfile = Workfile.new(
             work: work,
             filename: invalid_filename,
