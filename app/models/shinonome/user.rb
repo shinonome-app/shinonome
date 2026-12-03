@@ -9,10 +9,13 @@ require 'digest/md5'
 #  id                     :bigint           not null, primary key
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  failed_attempts        :integer          default(0), not null
+#  locked_at              :datetime
 #  old_password           :string
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  session_token          :string
 #  username               :string           default(""), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -33,6 +36,7 @@ module Shinonome
     # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
     devise :database_authenticatable, :registerable,
            :recoverable, :rememberable, :validatable,
+           :lockable, :timeoutable,
            authentication_keys: [:login]
 
     validates :username, presence: true, uniqueness: { case_sensitive: false }
@@ -65,6 +69,17 @@ module Shinonome
 
       migrate_legacy_password!(password)
       true
+    end
+
+    # Devise はセッション（と remember me の Cookie）にこの値を入れ、リクエストのたびに照合する。
+    # session_token を含めておき、ログアウト時に更新することで、それ以前に発行された Cookie を無効にする
+    # （どの端末でログアウトしても、全端末のセッションが無効になる）。
+    def authenticatable_salt
+      "#{super}#{session_token}"
+    end
+
+    def rotate_session_token!
+      update_column(:session_token, SecureRandom.urlsafe_base64(32)) # rubocop:disable Rails/SkipsModelValidations
     end
 
     private

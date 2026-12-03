@@ -19,9 +19,17 @@ module Admin
     # end
 
     # DELETE /resource/sign_out
-    # def destroy
-    #   super
-    # end
+    #
+    # session_token を更新し、控えておいた古いセッション Cookie も使えなくする
+    # （Shinonome::User#authenticatable_salt を参照。全端末のセッションが無効になる）。
+    # タイムアウトによる自動ログアウトはここを通らないので、放置した端末のタイムアウトで
+    # 使用中の端末まで切れることはない。
+    def destroy
+      user = current_admin_user
+      super do
+        user&.rotate_session_token!
+      end
+    end
 
     # protected
 
