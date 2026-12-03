@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_02_15_090000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -430,6 +430,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_02_15_090000) do
     t.index ["file_encoding_id"], name: "index_workfiles_on_file_encoding_id"
     t.index ["filetype_id"], name: "index_workfiles_on_filetype_id"
     t.index ["work_id"], name: "index_workfiles_on_work_id"
+    t.check_constraint "filename IS NULL OR filename = ''::text OR filename ~ '^[a-zA-Z0-9][a-zA-Z0-9._-]*$'::text", name: "workfiles_filename_format"
   end
 
   create_table "works", force: :cascade do |t|
