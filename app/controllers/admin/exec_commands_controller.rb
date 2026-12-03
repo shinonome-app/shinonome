@@ -24,7 +24,7 @@ module Admin
       @exec_command = Shinonome::ExecCommand.new(exec_command_params)
       @exec_command.user = current_admin_user
       unless @exec_command.save
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
         return
       end
 

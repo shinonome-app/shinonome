@@ -6,7 +6,7 @@ module Receipts
     # POST /receipts/edits
     def create
       @receipt_form = ReceiptForm.new(params.require(:receipt_form).permit(*ReceiptForm::PERMITTED_PARAMS))
-      render 'receipts/new', status: :unprocessable_entity
+      render 'receipts/new', status: :unprocessable_content
     end
   end
 end

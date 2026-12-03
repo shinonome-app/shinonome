@@ -94,7 +94,7 @@ RSpec.describe Admin::SitesController do
 
       it "renders a successful response (i.e. to display the 'new' template)" do
         post admin_sites_url, params: { site: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

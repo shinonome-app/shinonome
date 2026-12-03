@@ -106,7 +106,7 @@ RSpec.describe Admin::ReceiptsController do
       it '更新が失敗し、エラーメッセージが表示される' do
         patch admin_receipt_path(receipt.id), params: invalid_params
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('入力エラーがあります')
         expect(receipt.reload.title).not_to eq(nil)
       end

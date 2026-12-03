@@ -11,7 +11,7 @@ module Proofreads
       if @proofread_form.valid?
         render :new
       else
-        render 'proofreads/new', status: :unprocessable_entity
+        render 'proofreads/new', status: :unprocessable_content
       end
     end
 

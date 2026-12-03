@@ -197,7 +197,7 @@ RSpec.describe Admin::ExecCommandsController do
       it 'renders new template with unprocessable entity status' do
         post '/admin/exec_commands', params: invalid_attributes
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('コマンド実行')
       end
 
@@ -206,7 +206,7 @@ RSpec.describe Admin::ExecCommandsController do
 
         expect(response.body).to include('form')
         # The exact error message depends on the form implementation
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'does not execute the command' do
@@ -279,7 +279,7 @@ RSpec.describe Admin::ExecCommandsController do
           shinonome_exec_command: { command: 'work_list_all', separator: 'tab' }
         }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('コマンド実行')
       end
     end

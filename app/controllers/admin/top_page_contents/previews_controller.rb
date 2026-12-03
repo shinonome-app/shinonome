@@ -13,7 +13,7 @@ module Admin
         html = NatsuzoraRenderer.new.render('top/index.ntzr', context)
         render html: with_preview_styles(html).html_safe # rubocop:disable Rails/OutputSafety
       rescue Natsuzora::Error => e
-        render plain: "テンプレートエラー: #{e.message}", status: :unprocessable_entity
+        render plain: "テンプレートエラー: #{e.message}", status: :unprocessable_content
       end
 
       private

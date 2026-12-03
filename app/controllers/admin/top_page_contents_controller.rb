@@ -13,7 +13,7 @@ module Admin
         redirect_to edit_admin_top_page_content_path, success: '下書きを保存しました。'
       else
         load_content
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 

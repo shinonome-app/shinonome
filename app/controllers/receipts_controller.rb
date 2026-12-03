@@ -20,14 +20,14 @@ class ReceiptsController < ApplicationController
     @receipt_form = ReceiptForm.new(receipt_params)
     @receipt_form.add_work(ReceiptForm::SubWork.new)
 
-    render :new, status: :unprocessable_entity
+    render :new, status: :unprocessable_content
   end
 
   def new_remove_work
     @receipt_form = ReceiptForm.new(receipt_params)
     @receipt_form.remove_work_at(params[:work_num])
 
-    render :new, status: :unprocessable_entity
+    render :new, status: :unprocessable_content
   end
 
   # POST /receipts
@@ -37,7 +37,7 @@ class ReceiptsController < ApplicationController
     if result.created?
       redirect_to receipts_thanks_path
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

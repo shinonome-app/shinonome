@@ -7,7 +7,7 @@ module Proofreads
     def create
       @proofread_form = ProofreadForm.new(params.require(:proofread_form).permit(*ProofreadForm::PERMITTED_PARAMS))
       @author = Person.find_by(id: @proofread_form.person_id)
-      render 'proofreads/new', status: :unprocessable_entity
+      render 'proofreads/new', status: :unprocessable_content
     end
   end
 end

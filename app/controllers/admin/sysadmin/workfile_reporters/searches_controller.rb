@@ -22,7 +22,7 @@ module Admin
             Rails.logger.error e.backtrace.join("\n")
 
             flash.now[:alert] = t('admin.sysadmin.workfile_reporters.errors.generation_failed', message: e.message)
-            render 'admin/sysadmin/workfile_reporters/new', status: :unprocessable_entity
+            render 'admin/sysadmin/workfile_reporters/new', status: :unprocessable_content
           end
         end
       end

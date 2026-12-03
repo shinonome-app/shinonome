@@ -77,7 +77,7 @@ RSpec.describe ReceiptsController do
       it '同一底本から複数作品を追加できること' do
         post new_add_work_receipts_path, params: complete_application_data
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('作品データを追加する')
         expect(response.body).to include('この作品を削除')
       end
@@ -93,7 +93,7 @@ RSpec.describe ReceiptsController do
 
         post new_remove_work_receipts_path, params: multi_work_data.merge(work_num: '1')
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('吾輩は猫である')
         expect(response.body).not_to include('ぼっちゃん')
       end
@@ -103,7 +103,7 @@ RSpec.describe ReceiptsController do
           post receipts_edits_path, params: complete_application_data
         end.not_to change(Receipt, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('吾輩は猫である')
         expect(response.body).to include('夏目')
       end
@@ -248,7 +248,7 @@ RSpec.describe ReceiptsController do
           post receipts_path, params: incomplete_application
         end.not_to change(Receipt, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('入力受付システム')
       end
     end
@@ -281,7 +281,7 @@ RSpec.describe ReceiptsController do
           post receipts_path, params: invalid_worker_application
         end.not_to change(Receipt, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
 
@@ -315,7 +315,7 @@ RSpec.describe ReceiptsController do
           post receipts_path, params: no_email_application
         end.not_to change(Receipt, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

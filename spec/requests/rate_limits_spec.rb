@@ -20,7 +20,7 @@ RSpec.describe 'Rate limits' do
     it 'returns 429 after 10 requests within 10 minutes' do
       10.times do
         post receipts_path, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       post receipts_path, params: params
@@ -33,7 +33,7 @@ RSpec.describe 'Rate limits' do
 
       travel 11.minutes do
         post receipts_path, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
 
@@ -47,7 +47,7 @@ RSpec.describe 'Rate limits' do
     it 'does not limit the back button on the confirmation page' do
       11.times do
         post receipts_edits_path, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end
@@ -69,7 +69,7 @@ RSpec.describe 'Rate limits' do
     it 'returns 429 after 10 requests' do
       10.times do
         post proofreads_path, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       post proofreads_path, params: params
@@ -79,7 +79,7 @@ RSpec.describe 'Rate limits' do
     it 'does not limit the back button on the confirmation page' do
       11.times do
         post proofreads_edits_path, params: params
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

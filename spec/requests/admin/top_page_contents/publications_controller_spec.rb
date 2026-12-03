@@ -31,7 +31,7 @@ RSpec.describe Admin::TopPageContents::PublicationsController do
         post '/admin/top_page_content/publication', params: { editable_content: { value: '{[#if' } }
       end.not_to change(EditableContent, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('natsuzoraテンプレートとして不正です')
     end
   end

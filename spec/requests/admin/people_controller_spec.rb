@@ -141,7 +141,7 @@ RSpec.describe Admin::PeopleController do
 
       it "renders a successful response (i.e. to display the 'new' template)" do
         post admin_people_url, params: { person: invalid_attributes }
-        expect(response).to have_http_status :unprocessable_entity
+        expect(response).to have_http_status :unprocessable_content
       end
     end
 
@@ -182,7 +182,7 @@ RSpec.describe Admin::PeopleController do
       it "renders a successful response (i.e. to display the 'edit' template)" do
         person = Person.create! valid_attributes
         patch admin_person_url(person), params: { person: invalid_attributes }
-        expect(response).to have_http_status :unprocessable_entity
+        expect(response).to have_http_status :unprocessable_content
       end
     end
 
