@@ -1,18 +1,20 @@
 # frozen_string_literal: true
 
-# 開発・テスト以外（staging や本番で USE_ALL_SEEDS 等を付けて実行した場合）は、
-# 既知のパスワードの管理者が作られないよう、パスワードを乱数にして実行時に表示する
-seed_password = lambda do |fixed|
-  next fixed if Rails.env.local?
+# 開発・テスト以外（staging や本番で USE_ALL_SEEDS 等を付けて実行した場合）に、
+# 既知のパスワードの管理者が作られないようにする。
+# - admin のパスワードは SEED_ADMIN_PASSWORD で指定する（なければ中止）
+# - ダミーの user1〜user10 は乱数のパスワードにする（ログインには使わない）
+admin_password =
+  if Rails.env.local?
+    'shinonome'
+  else
+    ENV.fetch('SEED_ADMIN_PASSWORD') { abort 'SEED_ADMIN_PASSWORD を指定してください' }
+  end
 
-  SecureRandom.alphanumeric(24)
-end
+Shinonome::User.create!(username: 'admin', email: 'admin@example.com', password: admin_password)
 
-users = [['admin', 'admin@example.com', 'shinonome']] +
-        (1..10).map { |n| ["user#{n}", "shinonome-user#{n}@example.com", "shinonome-pass#{n}"] }
-
-users.each do |username, email, fixed_password|
-  password = seed_password.call(fixed_password)
-  Shinonome::User.create!(username:, email:, password:)
-  puts "created user: #{username} / #{password}" unless Rails.env.local? # rubocop:disable Rails/Output
+10.times do |i|
+  n = i + 1
+  password = Rails.env.local? ? "shinonome-pass#{n}" : SecureRandom.alphanumeric(24)
+  Shinonome::User.create!(username: "user#{n}", email: "shinonome-user#{n}@example.com", password:)
 end
