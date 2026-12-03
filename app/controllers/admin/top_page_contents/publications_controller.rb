@@ -14,12 +14,12 @@ module Admin
           redirect_to edit_admin_top_page_content_path, success: 'トップページを公開しました。'
         else
           load_content
-          render 'admin/top_page_contents/edit', status: :unprocessable_entity
+          render 'admin/top_page_contents/edit', status: :unprocessable_content
         end
       rescue Natsuzora::Error => e
         @editable_content.errors.add(:value, "natsuzoraテンプレートとして不正です: #{e.message}")
         load_content
-        render 'admin/top_page_contents/edit', status: :unprocessable_entity
+        render 'admin/top_page_contents/edit', status: :unprocessable_content
       end
 
       def destroy

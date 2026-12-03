@@ -11,7 +11,7 @@ module Admin
     def create
       if params[:edit]
         @admin_mail_secret = AdminMailSecret.new(admin_mail_params)
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
         return
       end
 
@@ -21,7 +21,7 @@ module Admin
       else
         flash.now[:alert] = 'メールを送信できませんでした'
         @admin_mail_secret = result.admin_mail_secret
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 

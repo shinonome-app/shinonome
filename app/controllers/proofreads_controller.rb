@@ -22,7 +22,7 @@ class ProofreadsController < ApplicationController
     else
       @proofread_form = result.proofread_form
       @author = find_author(@proofread_form.person_id)
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

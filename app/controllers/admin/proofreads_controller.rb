@@ -78,7 +78,7 @@ module Admin
       else
         flash.now[:alert] = '入力エラーがあります'
         @worker, @worker_secret = @proofread_form.worker_and_worker_secret
-        render 'admin/proofreads/edit', status: :unprocessable_entity
+        render 'admin/proofreads/edit', status: :unprocessable_content
       end
     end
 

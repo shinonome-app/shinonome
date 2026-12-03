@@ -61,7 +61,7 @@ module Admin
         redirect_to [:admin, @receipt_form], success: '更新しました.'
       else
         flash.now[:alert] = '入力エラーがあります'
-        render 'admin/receipts/edit', status: :unprocessable_entity
+        render 'admin/receipts/edit', status: :unprocessable_content
       end
     end
 

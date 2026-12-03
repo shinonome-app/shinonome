@@ -80,14 +80,14 @@ RSpec.describe Admin::TypesettingsController do
       post admin_typesettings_url,
            params: { typesetting: { comment: '', textfile: upload('絵文字😀'.encode('UTF-8')) } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('変換できない文字')
     end
 
     it 'ファイル未指定の場合はnewを再表示する' do
       post admin_typesettings_url, params: { typesetting: { comment: '' } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('変換するファイルを指定してください')
     end
   end

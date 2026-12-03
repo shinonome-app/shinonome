@@ -25,7 +25,7 @@ module Admin
       textfile = params[:typesetting][:textfile]
       if textfile.blank?
         flash.now[:alert] = '変換するファイルを指定してください'
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
         return
       end
 
@@ -39,7 +39,7 @@ module Admin
         redirect_to admin_typesetting_path(@typesetting), success: '変換しました'
       else
         flash.now[:alert] = result.error_message || '変換できませんでした'
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 

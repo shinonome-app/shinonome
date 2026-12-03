@@ -10,7 +10,7 @@ module Admin
         if @receipt_form.valid?
           render 'show'
         else
-          render 'admin/receipts/edit', status: :unprocessable_entity
+          render 'admin/receipts/edit', status: :unprocessable_content
         end
       end
 

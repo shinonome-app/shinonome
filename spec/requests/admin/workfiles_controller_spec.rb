@@ -106,7 +106,7 @@ RSpec.describe Admin::WorkfilesController do
 
       it 'renders new template with validation errors' do
         post admin_work_workfiles_url(work), params: { workfile: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('作品ファイル')
       end
     end
@@ -122,7 +122,7 @@ RSpec.describe Admin::WorkfilesController do
 
       it 'renders new template' do
         post admin_work_workfiles_url(work), params: { workfile: attributes_without_file }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
 
@@ -186,7 +186,7 @@ RSpec.describe Admin::WorkfilesController do
     context 'with invalid parameters' do
       it 'renders edit template with validation errors' do
         patch admin_work_workfile_url(work, workfile), params: { workfile: invalid_attributes }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('作品ファイル')
       end
     end
@@ -199,7 +199,7 @@ RSpec.describe Admin::WorkfilesController do
 
       it 'renders edit template' do
         patch admin_work_workfile_url(work, workfile), params: { workfile: { memo: 'test' } }
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
       end
     end
   end

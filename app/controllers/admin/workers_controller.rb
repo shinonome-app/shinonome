@@ -33,7 +33,7 @@ module Admin
         redirect_to [:admin, @worker], success: '追加しました'
       else
         flash.now[:alert] = '入力エラーがあります'
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -43,7 +43,7 @@ module Admin
       if @worker.update(worker_params)
         redirect_to [:admin, @worker], success: '更新しました.'
       else
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 

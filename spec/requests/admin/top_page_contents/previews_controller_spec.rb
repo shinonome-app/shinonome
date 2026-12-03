@@ -28,10 +28,10 @@ RSpec.describe Admin::TopPageContents::PreviewsController do
       expect(response.body).to include("total: #{Work.published.count}")
     end
 
-    it 'returns unprocessable_entity for invalid natsuzora syntax' do
+    it 'returns unprocessable_content for invalid natsuzora syntax' do
       post '/admin/top_page_content/preview', params: { editable_content: { value: '{[#if' } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('テンプレートエラー')
     end
 

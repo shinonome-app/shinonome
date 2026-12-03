@@ -141,7 +141,7 @@ RSpec.describe ProofreadsController do
           post proofreads_edits_path, params: basic_application_params
         end.not_to change(Proofread, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('校正受付システム')
         expect(response.body).to include('校正花子')
       end
@@ -172,7 +172,7 @@ RSpec.describe ProofreadsController do
           post proofreads_path, params: incomplete_params
         end.not_to change(Proofread, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('校正受付システム')
       end
     end
@@ -203,7 +203,7 @@ RSpec.describe ProofreadsController do
           post proofreads_path, params: missing_address_params
         end.not_to change(Proofread, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('校正受付システム')
       end
     end
@@ -230,7 +230,7 @@ RSpec.describe ProofreadsController do
         end.not_to change(Proofread, :count)
 
         # 無効な作業者IDはRecordNotFound(404)またはバリデーションエラー(422)を返す可能性がある
-        expect(response).to have_http_status(:unprocessable_entity).or have_http_status(:not_found)
+        expect(response).to have_http_status(:unprocessable_content).or have_http_status(:not_found)
       end
     end
   end

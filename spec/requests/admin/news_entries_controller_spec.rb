@@ -101,7 +101,7 @@ RSpec.describe Admin::NewsEntriesController do
 
       it "renders a successful response (i.e. to display the 'new' template)" do
         post admin_news_entries_url, params: { news_entry: invalid_attributes }
-        expect(response).to have_http_status :unprocessable_entity
+        expect(response).to have_http_status :unprocessable_content
       end
     end
   end
@@ -138,7 +138,7 @@ RSpec.describe Admin::NewsEntriesController do
       it "renders a successful response (i.e. to display the 'edit' template)" do
         news_entry = NewsEntry.create! valid_attributes
         patch admin_news_entry_url(news_entry), params: { news_entry: invalid_attributes }
-        expect(response).to have_http_status :unprocessable_entity
+        expect(response).to have_http_status :unprocessable_content
       end
     end
   end

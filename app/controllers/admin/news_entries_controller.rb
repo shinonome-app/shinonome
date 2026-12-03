@@ -30,7 +30,7 @@ module Admin
         redirect_to admin_news_entries_url, success: '追加しました.'
       else
         flash.now[:alert] = '入力エラーがあります'
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -40,7 +40,7 @@ module Admin
         redirect_to [:admin, @news_entry], success: '更新しました.'
       else
         flash.now[:alert] = '入力エラーがあります'
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 

@@ -12,7 +12,7 @@ module Admin
           render :new
         else
           flash.now[:alert] = '入力エラーがあります'
-          render 'admin/admin_mail_secrets/new', status: :unprocessable_entity
+          render 'admin/admin_mail_secrets/new', status: :unprocessable_content
         end
       end
 

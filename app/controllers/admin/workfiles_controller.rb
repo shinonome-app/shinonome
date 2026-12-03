@@ -37,7 +37,7 @@ module Admin
       elsif result.validation_error? || result.no_file_error?
         # バリデーションエラーやファイル未選択の場合はフォームを再表示
         @workfile = result.workfile || Workfile.new(workfile_params_without_workdata)
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       else
         # ファイル保存エラーなどの場合はredirect
         work = result.workfile&.work || Work.find(params[:work_id])
@@ -52,7 +52,7 @@ module Admin
       if result.success?
         redirect_to [:admin, result.workfile.work], success: result.message
       else
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 
