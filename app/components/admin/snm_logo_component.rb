@@ -4,7 +4,7 @@ module Admin
   # ロゴ用コンポーネント
   class SnmLogoComponent < ViewComponent::Base
     def initialize(label:, src:, href:)
-      super
+      super()
       @label = label
       @src = src
       @href = href

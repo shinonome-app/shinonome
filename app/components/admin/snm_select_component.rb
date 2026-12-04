@@ -4,7 +4,7 @@ module Admin
   # select用コンポーネント
   class SnmSelectComponent < ViewComponent::Base
     def initialize(form:, name:, choices:, label: nil, options: nil, html_options: nil, errors: nil)
-      super
+      super()
       @form = form
       @name = name
       @choices = choices

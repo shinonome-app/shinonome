@@ -4,7 +4,7 @@ module Admin
   # text_area用コンポーネント
   class SnmTextAreaComponent < ViewComponent::Base
     def initialize(form:, name:, label: nil, rows: nil, errors: nil, error_key: nil)
-      super
+      super()
       @form = form
       @name = name
       @label = label || form.object.class.human_attribute_name(name)

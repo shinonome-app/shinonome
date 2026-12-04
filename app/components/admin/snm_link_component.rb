@@ -26,7 +26,7 @@ module Admin
     ].freeze
 
     def initialize(label: nil, href: nil, button_style: nil, font_color: nil, icon: nil, target: nil)
-      super
+      super()
 
       # icon の値が許可リストに含まれているかチェック
       raise ArgumentError, "Invalid icon name: #{icon}. Allowed icons are: #{ALLOWED_ICONS.join(', ')}" if icon.present? && ALLOWED_ICONS.exclude?(icon)

@@ -4,7 +4,7 @@ module Admin
   # 削除ボタン用コンポーネント
   class DeleteButtonComponent < ViewComponent::Base
     def initialize(url:, options: {})
-      super
+      super()
       @url = url
       default_options = {
         class: delete_button_class

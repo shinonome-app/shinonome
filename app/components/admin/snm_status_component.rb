@@ -10,7 +10,7 @@ module Admin
     }.freeze
 
     def initialize(status_type:, label:)
-      super
+      super()
       @status_type = (status_type || :green).to_sym
       @label = label
     end

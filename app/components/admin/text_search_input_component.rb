@@ -6,7 +6,7 @@ module Admin
     include TailwindHelper
 
     def initialize(form:, label:, name:, error: nil, value: nil)
-      super
+      super()
       @form = form
       @label = label
       @name = name

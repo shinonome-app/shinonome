@@ -4,7 +4,7 @@ module Admin
   # 縦表用コンポーネント
   class SnmTableVComponent < ViewComponent::Base
     def initialize(rows:)
-      super
+      super()
       @rows = rows
     end
   end

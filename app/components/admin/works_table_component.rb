@@ -7,7 +7,7 @@ module Admin
     include WorkHelper
 
     def initialize(works:, pagy:)
-      super
+      super()
       @works = works
       @pagy = pagy
     end

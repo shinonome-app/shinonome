@@ -4,7 +4,7 @@ module SubPages
   # トップページ埋め込み用コンポーネント（資料室）
   class ResourceAreaComponent < ViewComponent::Base
     def initialize(topics:)
-      super
+      super()
       @topics = topics
     end
 

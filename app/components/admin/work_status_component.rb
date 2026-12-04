@@ -6,7 +6,7 @@ module Admin
     include TailwindHelper
 
     def initialize(form:, years:)
-      super
+      super()
       @form = form
       @years = years
     end

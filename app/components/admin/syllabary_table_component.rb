@@ -22,7 +22,7 @@ module Admin
       ]
     ].freeze
     def initialize(key:)
-      super
+      super()
       @key = key
     end
   end

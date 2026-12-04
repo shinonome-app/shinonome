@@ -6,7 +6,7 @@ module Admin
     attr_reader :flash
 
     def initialize(flash:)
-      super
+      super()
       @flash = flash
     end
   end

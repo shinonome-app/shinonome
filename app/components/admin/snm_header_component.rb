@@ -6,7 +6,7 @@ module Admin
     renders_one :logo
 
     def initialize(title:, user:)
-      super
+      super()
       @title = title
       @user = user
     end
