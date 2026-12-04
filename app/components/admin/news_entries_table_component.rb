@@ -7,7 +7,7 @@ module Admin
     include ::Pagy::Frontend
 
     def initialize(news_entries:, pagy:)
-      super
+      super()
       @news_entries = news_entries
       @pagy = pagy
     end

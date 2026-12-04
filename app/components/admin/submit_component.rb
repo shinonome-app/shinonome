@@ -12,7 +12,7 @@ module Admin
     # rubocop:enable Layout/LineLength
 
     def initialize(form:, name:, value:, button_style: :primary, options: {})
-      super
+      super()
       @form = form
       @name = name
       @value = value

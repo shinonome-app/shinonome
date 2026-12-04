@@ -6,7 +6,7 @@ module Admin
     include ::Pagy::Frontend
 
     def initialize(users:, pagy:)
-      super
+      super()
       @users = users
       @pagy = pagy
     end

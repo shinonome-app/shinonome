@@ -4,7 +4,7 @@ module Admin
   # 人物用フォーム
   class PersonFormComponent < ViewComponent::Base
     def initialize(person:)
-      super
+      super()
       @person = person
     end
   end

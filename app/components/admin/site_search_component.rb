@@ -6,7 +6,7 @@ module Admin
     attr_reader :form_url
 
     def initialize(form_url:)
-      super
+      super()
       @form_url = form_url
     end
   end

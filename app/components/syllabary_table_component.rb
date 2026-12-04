@@ -20,7 +20,7 @@ class SyllabaryTableComponent < ViewComponent::Base
   attr_reader :key
 
   def initialize(key:)
-    super
+    super()
     @key = key
   end
 end

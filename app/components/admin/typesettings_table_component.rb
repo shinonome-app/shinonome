@@ -6,7 +6,7 @@ module Admin
     include ::Pagy::Frontend
 
     def initialize(typesettings:, pagy:)
-      super
+      super()
       @header = %w[ID 作成日時 ファイル名 コメント 削除]
       @typesettings = typesettings
       @pagy = pagy

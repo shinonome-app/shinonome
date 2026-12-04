@@ -4,7 +4,7 @@ module Admin
   # ナビゲーション用コンポーネント
   class SnmNaviComponent < ViewComponent::Base
     def initialize(title:, user:)
-      super
+      super()
       @title = title
       @user = user
     end

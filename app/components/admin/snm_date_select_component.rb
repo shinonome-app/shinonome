@@ -4,7 +4,7 @@ module Admin
   # date_select用コンポーネント
   class SnmDateSelectComponent < ViewComponent::Base
     def initialize(form:, name:, label:, start_year:, end_year:, options: {}, html_options: {}, errors: {})
-      super
+      super()
       @form = form
       @name = name
       @label = label || form.object.class.human_attribute_name(name)

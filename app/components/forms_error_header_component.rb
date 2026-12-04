@@ -5,7 +5,7 @@ class FormsErrorHeaderComponent < ViewComponent::Base
   attr_reader :form
 
   def initialize(form:)
-    super
+    super()
     @form = form
   end
 end

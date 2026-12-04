@@ -11,7 +11,7 @@ module Admin
     }.freeze
 
     def initialize(level: nil)
-      super
+      super()
       @level = (level || :notice).to_sym
     end
 

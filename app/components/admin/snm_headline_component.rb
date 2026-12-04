@@ -12,7 +12,7 @@ module Admin
     renders_one :logo
 
     def initialize(h:) # rubocop:disable Naming/MethodParameterName
-      super
+      super()
       @h = h
     end
 

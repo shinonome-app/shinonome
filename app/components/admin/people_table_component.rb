@@ -6,7 +6,7 @@ module Admin
     include ::Pagy::Frontend
 
     def initialize(people:, pagy:)
-      super
+      super()
       @header = %w[人物ID 姓名 読み 著作権 他の名前]
       @people = people
       @pagy = pagy

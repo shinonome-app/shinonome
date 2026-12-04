@@ -3,7 +3,7 @@
 # プレビュー画面でのアイテム表示コンポーネント
 class PreviewFormItemComponent < ViewComponent::Base
   def initialize(form:, model:, attribute:, name: nil, value: nil)
-    super
+    super()
     @form = form
     @model = model
     @attribute = attribute
