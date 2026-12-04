@@ -57,3 +57,7 @@ node_modules
 # https://vitejs.dev/guide/env-and-mode.html#env-files
 *.local
 /data/*
+
+# 開発用の TLS 鍵と証明書（各自で生成する。config/puma.rb を参照）
+/config/cert/*
+!/config/cert/.keep

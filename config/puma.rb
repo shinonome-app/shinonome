@@ -32,11 +32,16 @@ threads threads_count, threads_count
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
 port ENV.fetch('PORT', 3000)
 
-ssl_bind '0.0.0.0', '9292', {
-  key: 'config/cert/server.key',
-  cert: 'config/cert/server.crt',
-  verify_mode: 'none'
-}
+# 開発環境で HTTPS を使いたいときだけ、各自が生成した鍵と証明書を config/cert/ に置く（リポジトリには入れない）。例：
+#   openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj /CN=localhost \
+#     -keyout config/cert/server.key -out config/cert/server.crt
+if ENV.fetch('RAILS_ENV', 'development') == 'development' && File.exist?('config/cert/server.key')
+  ssl_bind '127.0.0.1', '9292', {
+    key: 'config/cert/server.key',
+    cert: 'config/cert/server.crt',
+    verify_mode: 'none'
+  }
+end
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
