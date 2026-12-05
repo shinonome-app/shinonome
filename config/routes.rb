@@ -34,11 +34,17 @@ Rails.application.routes.draw do
     resources :people, only: %i[index]
   end
 
-  devise_for :admin_users, path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin', class_name: 'Shinonome::User', controllers: {
-    passwords: 'admin/passwords',
-    registrations: 'admin/registrations',
-    sessions: 'admin/sessions'
-  }
+  devise_for :admin_users, path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin', class_name: 'Shinonome::User',
+                           skip: %i[registrations], controllers: {
+                             passwords: 'admin/passwords',
+                             sessions: 'admin/sessions'
+                           }
+  # 管理者の追加は管理画面の「ユーザー管理」から行うので、registrations はパスワード変更（edit/update）だけ使う
+  devise_scope :admin_user do
+    resource :admin_user_registration, only: %i[edit update],
+                                       path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin',
+                                       controller: 'admin/registrations'
+  end
 
   namespace :admin, path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin' do
     get '/' => 'top#index'
@@ -90,7 +96,7 @@ Rails.application.routes.draw do
       end
       resources :sites
       resources :original_books, only: %i[new edit create update destroy]
-      resources :bibclasses
+      resources :bibclasses, except: %i[show]
 
       resources :work_workers, only: %i[new create destroy]
       namespace :work_workers do
@@ -180,47 +186,6 @@ Rails.application.routes.draw do
     # resources :roles
     # resources :worker_roles
   end
-
-  ## for previews
-  resources :index_pages, only: [] do
-    collection do
-      get 'index_top'
-      get 'index_all'
-
-      ## People
-      get 'person_:id', to: 'people#index', constraints: { id: /[kstnhmyrw]?a|zz/ }, as: :people
-      get 'person:id', to: 'people#show', constraints: { id: /\d+/ }, as: :person
-
-      get 'person_all_:id', to: 'index_pages#person_all_index', constraints: { id: /[kstnhmyrw]?a|zz/ }
-
-      get 'person_inp_:id', to: 'index_pages#person_inp_index', constraints: { id: /[kstnhmyrw]?a|zz/ }
-
-      get 'person_all', to: 'index_pages#person_all'
-
-      get 'list_inp:id_page', to: 'index_pages#list_inp_show', constraints: { id_page: /\d+_\d+/ }, as: :list_inp
-
-      get 'sakuhin_:id_page', to: 'index_pages#work_index', constraints: { id_page: /([kstnhmyrw]?[aiueo]|zz|nn)\d+/ }, as: :sakuhin
-
-      get 'sakuhin_inp_:id_page', to: 'index_pages#work_inp_index', constraints: { id_page: /([kstnhmyrw]?[aiueo]|zz|nn)\d+/ }, as: :sakuhin_inp
-
-      # Whatsnew
-      get 'whatsnew:page', to: 'whatsnews#index', constraints: { page: /\d+/ }, as: :whatsnew
-      get 'whatsnew_:year_page', to: 'whatsnews#index_year', constraints: { year_page: /\d\d\d\d_\d+/ }, as: :whatsnew_year
-
-      # Download zip files
-      get 'list_person_all', to: 'downloads#list_person_all', constraints: { format: 'zip' }
-      get 'list_person_all_extended', to: 'downloads#list_person_all_extended', constraints: { format: 'zip' }
-      get 'list_person_all_utf8', to: 'downloads#list_person_all_utf8', constraints: { format: 'zip' }
-      get 'list_person_all_extended_utf8', to: 'downloads#list_person_all_extended_utf8', constraints: { format: 'zip' }
-    end
-  end
-
-  scope '/soramoyou' do
-    get 'soramoyouindex', to: 'news_entries#index', as: :soramoyou_index
-    get 'soramoyou:year', to: 'news_entries#index_year', constraints: { year: /\d\d\d\d/ }, as: :soramoyou_year
-  end
-
-  get 'cards/:person_id/card:card_id', to: 'cards#show', constraints: { person_id: /\d+/, card_id: /\d+/ }, as: :card
 
   # 送信メールを閲覧できるため開発環境のみ（認証なし）
   mount LetterOpenerWeb::Engine, at: '/letter_opener' if Rails.env.development?
