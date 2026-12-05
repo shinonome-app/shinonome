@@ -99,11 +99,14 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [:id]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # staging も RAILS_ENV=production で動くため、どちらのホスト名も通す。
+  # ほかに足すホストは RAILS_ALLOWED_HOSTS（カンマ区切り）で渡す。
+  config.hosts = [
+    /\A([a-z0-9-]+\.)?aozora-renewal\.cloud\z/,
+    'reception.aozora.gr.jp',
+    *ENV.fetch('RAILS_ALLOWED_HOSTS', '').split(',').map(&:strip).reject(&:empty?)
+  ]
+
+  # kamal-proxy のヘルスチェックはコンテナに直接届き、Host が公開ホスト名にならないため除外する。
+  config.host_authorization = { exclude: ->(request) { request.path == '/up' } }
 end
