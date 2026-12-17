@@ -34,6 +34,9 @@ module Shinonome
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # ActiveStorage は移行用の rake タスクでしか使わない
+    config.active_storage.draw_routes = false
+
     # sandbox を付けたプレビューからもフォントを読めるようにする（lib/middleware/font_cors_headers.rb）
     require_relative '../lib/middleware/font_cors_headers'
     config.middleware.insert_before ActionDispatch::Static, Middleware::FontCorsHeaders
