@@ -20,8 +20,6 @@ gem 'puma', '~> 7.2', '>= 7.2.3'
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
 gem 'turbo-rails'
 
-# Use Redis adapter to run Action Cable in production
-# gem 'redis', '~> 5.0'
 # Use Active Model has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
