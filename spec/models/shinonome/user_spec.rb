@@ -28,79 +28,140 @@
 require 'rails_helper'
 
 RSpec.describe Shinonome::User do
-  describe 'password length' do
-    it '8文字未満のパスワードは無効' do
-      user = build(:user, password: 'a' * 7)
+  describe 'validations' do
+    it 'username と email があれば有効（パスワードは要らない）' do
+      expect(build(:user)).to be_valid
+    end
+
+    it 'email がなければ無効' do
+      user = build(:user, email: '')
       expect(user).not_to be_valid
-      expect(user.errors[:password]).to be_present
+      expect(user.errors[:email]).to be_present
     end
 
-    it '8文字以上のパスワードは有効' do
-      expect(build(:user, password: 'a' * 8)).to be_valid
+    it 'email の形式が正しくなければ無効' do
+      expect(build(:user, email: 'not-an-address')).not_to be_valid
     end
 
-    it '既存ユーザーはパスワードを変えなければ短いパスワードのままでも保存できる' do
-      user = create(:user)
-      user.update_columns(encrypted_password: Devise::Encryptor.digest(Shinonome::User, 'short')) # rubocop:disable Rails/SkipsModelValidations
-      user.reload.email = 'changed@example.com'
-      expect(user).to be_valid
+    it '大文字と小文字だけが違う email は重複とみなす' do
+      create(:user, email: 'taro@example.com')
+      expect(build(:user, email: 'Taro@Example.com')).not_to be_valid
+    end
+
+    it 'email は小文字にそろえて保存する' do
+      user = create(:user, email: ' Taro@Example.com ')
+      expect(user.email).to eq('taro@example.com')
     end
   end
 
-  describe '#valid_password?' do
-    context '通常のbcryptパスワードの場合' do
-      let(:user) { create(:user, password: 'secret123#') }
+  describe '.find_for_login' do
+    let!(:user) { create(:user, email: 'taro@example.com') }
 
-      it '正しいパスワードでtrueを返す' do
-        expect(user.valid_password?('secret123#')).to be true
-      end
-
-      it '誤ったパスワードでfalseを返す' do
-        expect(user.valid_password?('wrong')).to be false
-      end
+    it '登録されているアドレスの管理者を返す' do
+      expect(Shinonome::User.find_for_login('taro@example.com')).to eq(user)
     end
 
-    context '旧receptionのmd5パスワード（old_passwordのみ・encrypted_password空）の場合' do
-      let(:raw_password) { 'oldpass123' }
-      let(:user) do
-        # 旧システムからの取り込みを模擬（encrypted_passwordは空、old_passwordにmd5を格納）
-        Shinonome::User.create!(username: 'legacyuser', email: 'legacy@example.jp', password: 'temp0000#').tap do |u|
-          u.update_columns(encrypted_password: '', old_password: Digest::MD5.hexdigest(raw_password)) # rubocop:disable Rails/SkipsModelValidations
-        end
-      end
-
-      it '旧md5パスワードでログインできる' do
-        expect(user.valid_password?(raw_password)).to be true
-      end
-
-      it '誤ったパスワードでは失敗する' do
-        expect(user.reload.valid_password?('wrong')).to be false
-      end
-
-      it '認証成功時にbcryptへ移行しold_passwordをクリアする' do
-        user.valid_password?(raw_password)
-        user.reload
-
-        expect(user.old_password).to be_nil
-        expect(user.encrypted_password).to be_present
-        expect(user.valid_password?(raw_password)).to be true
-      end
+    it '大文字と小文字の違いは無視する' do
+      expect(Shinonome::User.find_for_login('Taro@Example.COM')).to eq(user)
     end
 
-    context 'bcryptとmd5の両方が設定されている場合' do
-      let(:user) do
-        create(:user, password: 'bcryptpass#').tap do |u|
-          u.update_columns(old_password: Digest::MD5.hexdigest('md5pass')) # rubocop:disable Rails/SkipsModelValidations
-        end
-      end
+    it '旧システムから移した大文字を含むアドレスにも一致する' do
+      user.update_column(:email, 'Taro@Example.com') # rubocop:disable Rails/SkipsModelValidations
+      expect(Shinonome::User.find_for_login('taro@example.com')).to eq(user)
+    end
 
-      it 'bcryptパスワードで認証できる' do
-        expect(user.valid_password?('bcryptpass#')).to be true
-      end
+    it '登録されていないアドレスでは nil を返す' do
+      expect(Shinonome::User.find_for_login('jiro@example.com')).to be_nil
+    end
 
-      it 'md5パスワードでもフォールバック認証できる' do
-        expect(user.valid_password?('md5pass')).to be true
-      end
+    it '一部だけが一致するアドレスでは nil を返す' do
+      expect(Shinonome::User.find_for_login('taro@example.com.evil.example')).to be_nil
+      expect(Shinonome::User.find_for_login('%@example.com')).to be_nil
+    end
+
+    it 'nil や空文字では nil を返す（email が空の行があっても一致させない）' do
+      user.update_column(:email, '') # rubocop:disable Rails/SkipsModelValidations
+      expect(Shinonome::User.find_for_login(nil)).to be_nil
+      expect(Shinonome::User.find_for_login('')).to be_nil
+      expect(Shinonome::User.find_for_login(' ')).to be_nil
+    end
+  end
+
+  describe 'メールアドレスの制限（ADMIN_EMAIL_PATTERNS）' do
+    before { Rails.configuration.x.admin_email_patterns = ['*@aozora.example'] }
+
+    it 'パターンに合うアドレスは登録できる' do
+      expect(build(:user, email: 'Taro@Aozora.Example')).to be_valid
+    end
+
+    it 'パターンに合わないアドレスは登録できない' do
+      user = build(:user, email: 'taro@gmail.example')
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to include('は *@aozora.example のアドレスを指定してください')
+    end
+
+    it '似た名前のドメインやサブドメインは登録できない' do
+      expect(build(:user, email: 'taro@notaozora.example')).not_to be_valid
+      expect(build(:user, email: 'taro@sub.aozora.example')).not_to be_valid
+      expect(build(:user, email: 'taro@aozora.example.evil.example')).not_to be_valid
+    end
+
+    it 'すでに登録されている、パターンに合わない管理者も、アドレス以外は更新できる' do
+      user = build(:user, email: 'taro@gmail.example')
+      user.save!(validate: false)
+
+      expect(user.update(username: 'renamed')).to be(true)
+    end
+
+    it 'すでに登録されている、パターンに合わない管理者は、ログインの対象にならない' do
+      build(:user, email: 'taro@gmail.example').save!(validate: false)
+
+      expect(Shinonome::User.find_for_login('taro@gmail.example')).to be_nil
+    end
+  end
+
+  describe '.email_allowed?' do
+    def allowed?(email, patterns)
+      Rails.configuration.x.admin_email_patterns = patterns
+      Shinonome::User.email_allowed?(email)
+    end
+
+    it 'パターンがなければ、どのアドレスも通す' do
+      expect(allowed?('taro@gmail.example', [])).to be(true)
+    end
+
+    it '「*」のないパターンは、そのアドレスだけを通す（大文字と小文字は区別しない）' do
+      expect(allowed?('Taro@Aozora.Example', ['taro@aozora.example'])).to be(true)
+      expect(allowed?('jiro@aozora.example', ['taro@aozora.example'])).to be(false)
+    end
+
+    it '「.」などの記号は、その文字としてだけ比べる' do
+      expect(allowed?('taro@aozoraXexample', ['*@aozora.example'])).to be(false)
+    end
+
+    it '「*」は @ をまたがない' do
+      expect(allowed?('taro@evil.example@aozora.example', ['*@aozora.example'])).to be(false)
+      expect(allowed?('taro@sub.aozora.example', ['*@*.aozora.example'])).to be(true)
+      expect(allowed?('taro@aozora.example', ['*@*.aozora.example'])).to be(false)
+    end
+
+    it '複数のパターンは、どれかに合えば通す' do
+      patterns = ['*@aozora.example', 'taro@gmail.example']
+      expect(allowed?('taro@gmail.example', patterns)).to be(true)
+      expect(allowed?('jiro@gmail.example', patterns)).to be(false)
+    end
+  end
+
+  describe '#rotate_session_token!' do
+    it 'session_token が新しい値になる' do
+      user = create(:user)
+      user.rotate_session_token!
+      before = user.session_token
+
+      user.rotate_session_token!
+
+      expect(before).to be_present
+      expect(user.reload.session_token).not_to eq(before)
     end
   end
 end

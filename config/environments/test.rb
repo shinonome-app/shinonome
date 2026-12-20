@@ -22,8 +22,7 @@ Rails.application.configure do
 
   # Show full error reports.
   config.consider_all_requests_local = true
-  # rate_limit（RateLimitedCreate）のカウンタを数えるため。各テストの前に spec/rails_helper.rb でクリアする
-  config.cache_store = :memory_store
+  config.cache_store = :null_store
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
@@ -54,4 +53,11 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # 管理画面のログイン。テストでは IdP へ問い合わせない（spec/support/omniauth_spec_helper.rb）ので、値は何でもよい。
+  # 手元の .env の値は使わない。
+  config.x.oidc_issuer = 'https://idp.example'
+  config.x.oidc_client_id = 'shinonome-test'
+  config.x.oidc_client_secret = 'shinonome-test-secret'
+  config.x.admin_email_patterns = []
 end

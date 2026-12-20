@@ -68,7 +68,6 @@ RSpec.configure do |config|
 
   config.include FactoryBot::Syntax::Methods
   config.include ActionDispatch::TestProcess::FixtureFile
-  config.include Devise::Test::IntegrationHelpers, type: :request
   config.include RequestSpecHelper, type: :request
   config.include SystemSpecHelper, type: :system
   config.include ViewComponent::TestHelpers, type: :component
@@ -77,11 +76,6 @@ RSpec.configure do |config|
 
   config.before(:suite) do
     Rails.application.load_seed # loading seeds
-  end
-
-  # rate_limit のカウンタがテストをまたいで積み上がらないようにする
-  config.before do
-    Rails.cache.clear
   end
 
   # ChromeDriverのカスタム設定を使用

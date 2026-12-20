@@ -13,20 +13,18 @@ Rails.application.routes.draw do
     resources :people, only: %i[index]
   end
 
-  devise_for :admin_users, path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin', class_name: 'Shinonome::User',
-                           skip: %i[registrations], controllers: {
-                             passwords: 'admin/passwords',
-                             sessions: 'admin/sessions'
-                           }
-  # 管理者の追加は管理画面の「ユーザー管理」から行うので、registrations はパスワード変更（edit/update）だけ使う
-  devise_scope :admin_user do
-    resource :admin_user_registration, only: %i[edit update],
-                                       path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin',
-                                       controller: 'admin/registrations'
-  end
+  admin_path = Rails.configuration.x.admin_path
 
-  namespace :admin, path: ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin' do
+  namespace :admin, path: admin_path do
     get '/' => 'top#index'
+
+    # ログインとログアウト。IdP とのやりとりは OmniAuth が受け持つ（config/initializers/omniauth.rb）
+    get 'sign_in', to: 'sessions#new'
+    delete 'sign_out', to: 'sessions#destroy'
+    get 'auth/failure', to: 'sessions/failures#show'
+    get 'auth/:provider/callback', to: 'sessions#create', as: :auth_callback,
+                                   constraints: { provider: /oidc|developer/ }
+
     namespace :top do
       resources :previews, only: %i[index]
     end

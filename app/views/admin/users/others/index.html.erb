@@ -5,8 +5,12 @@
     <% errors = @user.errors %>
     <%= render(Admin::SnmTextFieldComponent.new(form:, name: :username, errors:)) %>
     <%= render(Admin::SnmTextFieldComponent.new(form:, name: :email, errors:)) %>
-    <%= render(Admin::SnmTextFieldComponent.new(form:, name: :password, errors:)) %>
-    <%= render(Admin::SnmTextFieldComponent.new(form:, name: :password_confirmation, errors:)) %>
+    <p class="text-sm mt-1">
+      ログインに使うアカウントのメールアドレスを登録します。
+      <% if Shinonome::User.allowed_email_patterns.present? %>
+        登録できるのは <%= Shinonome::User.allowed_email_patterns.join('、') %> のアドレスだけです。
+      <% end %>
+    </p>
     <div class="mt-2 flex">
       <%= render(Admin::SubmitComponent.new(form:, name: "submit", value: "登録する")) %>
     </div>

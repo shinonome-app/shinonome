@@ -73,6 +73,16 @@ module Shinonome
     config.x.site_name = EnvConverter.unescape_ustring(ENV.fetch('SITE_NAME', 'Shinonome'))
     config.x.csv_dir = ENV.fetch('CSV_DIR', Rails.public_path.join('csv'))
     config.x.reception_email = ENV.fetch('RECEPTION_EMAIL', nil)
+
+    # 管理画面のパス
+    config.x.admin_path = ENV.fetch('RAILS_ADMIN_PATH', nil) || 'admin'
+    # 管理画面のログイン（OpenID Connect）。設定は config/initializers/omniauth.rb
+    config.x.oidc_issuer = ENV.fetch('OIDC_ISSUER', nil).presence
+    config.x.oidc_client_id = ENV.fetch('OIDC_CLIENT_ID', nil).presence
+    config.x.oidc_client_secret = ENV.fetch('OIDC_CLIENT_SECRET', nil).presence
+    # 設定すると、いずれかのパターンに合うメールアドレスだけを管理者として認める（カンマ区切り。「*」は任意の文字列）。
+    # 本番では *@aozora.gr.jp を設定する。未設定なら、登録されているアドレスであれば形は問わない。
+    config.x.admin_email_patterns = ENV.fetch('ADMIN_EMAIL_PATTERNS', '').split(',').map { |pattern| pattern.strip.downcase }.reject(&:empty?)
     # natsuzora templates / subaru contracts は komadome-rs を真の出所とし、
     # `bin/rails natsuzora:sync` で shinonome リポジトリ内に同期する
     # (Rails.root/templates, Rails.root/contracts)。本番デプロイでは

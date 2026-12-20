@@ -254,17 +254,17 @@ RSpec.describe Admin::ExecCommandsController do
 
     it 'requires authentication for index' do
       get '/admin/exec_commands'
-      expect(response).to redirect_to(new_admin_user_session_path)
+      expect(response).to redirect_to(admin_sign_in_path)
     end
 
     it 'requires authentication for new' do
       get '/admin/exec_commands/new'
-      expect(response).to redirect_to(new_admin_user_session_path)
+      expect(response).to redirect_to(admin_sign_in_path)
     end
 
     it 'requires authentication for create' do
       post '/admin/exec_commands', params: { shinonome_exec_command: { command: 'test' } }
-      expect(response).to redirect_to(new_admin_user_session_path)
+      expect(response).to redirect_to(admin_sign_in_path)
     end
   end
 

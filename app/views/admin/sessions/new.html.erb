@@ -2,25 +2,15 @@
 <div class="max-w-xl m-auto">
   <%= render Admin::FlashComponent.new(flash:) %>
   <div class="bg-white rounded-sm py-11 px-10 sm:px-28 mb-9">
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name), data: { turbo: false }) do |form| %>
-    <div class="mb-2">
-      <%= form.label :login, class: "inline-block text-sm" %>
-      <%= form.text_field :login, autofocus: true, required: true, class: input_form_class %>
-    </div>
-    <div class="mb-2">
-      <%= form.label :password, class: "inline-block text-sm" %>
-      <%= form.password_field :password, autocomplete: "current-password", required: true, class: input_form_class %>
-    </div>
-    <% if devise_mapping.rememberable? %>
-    <div class="mb-2">
-      <%= form.label :remember_me, class: "text-sm" do %>
-      <%= form.check_box :remember_me %>ブラウザにログイン情報を保存
-      <% end %>
-    </div>
-    <% end %>
-    <div>
-      <%= render(Admin::SubmitComponent.new(form:, name: "commit", value: "ログイン")) %>
-    </div>
+    <% provider = Rails.configuration.x.admin_login_provider %>
+    <% if provider %>
+      <p class="text-sm mb-6">管理者として登録されているメールアドレスのアカウントでログインします。</p>
+      <%# IdP へのリダイレクトは Turbo（fetch）では追えないので、通常のフォーム送信にする %>
+      <%= button_to (provider == :developer ? '開発用ログイン' : 'ログイン'), "#{admin_path}/auth/#{provider}",
+                    form: { data: { turbo: false } },
+                    class: "w-full #{Admin::SubmitComponent::BUTTON_STYLE[:primary]}" %>
+    <% else %>
+      <p class="text-sm">ログインの設定（OIDC_ISSUER、OIDC_CLIENT_ID、OIDC_CLIENT_SECRET）がされていないため、ログインできません。</p>
     <% end %>
   </div>
 </div>

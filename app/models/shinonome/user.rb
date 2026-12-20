@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'digest/md5'
-
 # == Schema Information
 #
 # Table name: users
@@ -32,63 +30,63 @@ module Shinonome
   class User < ApplicationRecord
     self.table_name = :users
 
-    # Include default devise modules. Others available are:
-    # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
-    devise :database_authenticatable, :registerable,
-           :recoverable, :rememberable, :validatable,
-           :lockable, :timeoutable,
-           authentication_keys: [:login]
+    EMAIL_FORMAT = /\A[^@\s]+@[^@\s]+\z/
+
+    # ログインは外部の IdP（OpenID Connect）だけで行う（Admin::SessionsController）。
+    # パスワードは使わない。email が、ログインを許可するアカウントのメールアドレスになる。
+    normalizes :email, with: ->(email) { email.strip.downcase }
 
     validates :username, presence: true, uniqueness: { case_sensitive: false }
 
     # only allow letter, number, underscore and punctuation.
     validates :username, format: { with: /\A[a-zA-Z0-9_.]*\z/, multiline: true }
 
-    attr_writer :login
+    validates :email, presence: true
+    validates :email, format: { with: EMAIL_FORMAT }, uniqueness: { case_sensitive: false },
+                      allow_blank: true, if: :will_save_change_to_email?
+    validate :email_must_be_allowed, if: :will_save_change_to_email?
 
-    def login
-      @login || username || email
+    # 設定されていれば、いずれかのパターンに合うアドレスだけを管理者として認める
+    # （ADMIN_EMAIL_PATTERNS。本番は *@aozora.gr.jp）
+    def self.allowed_email_patterns
+      Rails.configuration.x.admin_email_patterns
     end
 
-    def self.find_for_database_authentication(warden_conditions)
-      conditions = warden_conditions.dup
-      login = conditions.delete(:login)
-      if login
-        where(conditions.to_h).find_by('lower(username) = :value OR lower(email) = :value',
-                                       { value: login.downcase })
-      elsif conditions.key?(:username) || conditions.key?(:email)
-        find_by(conditions.to_h)
-      end
+    def self.email_allowed?(email)
+      patterns = allowed_email_patterns
+      return true if patterns.blank?
+
+      normalized = email.to_s.strip.downcase
+      patterns.any? { |pattern| email_pattern_regexp(pattern).match?(normalized) }
     end
 
-    def valid_password?(password)
-      return true if super
+    # パターンの「*」は、@ を含まない任意の文字列を表す。それ以外の文字はそのまま比べる
+    def self.email_pattern_regexp(pattern)
+      /\A#{Regexp.escape(pattern).gsub('\*') { '[^@\s]*' }}\z/
+    end
+    private_class_method :email_pattern_regexp
 
-      return false if old_password.blank?
-      return false unless Devise.secure_compare(old_password, Digest::MD5.hexdigest(password.to_s))
+    # ログインしてきたメールアドレスから管理者を探す。
+    # 旧システムから移した行は大文字を含むかもしれないので、小文字にそろえて比べる。
+    def self.find_for_login(email)
+      normalized = email.to_s.strip.downcase
+      return nil if normalized.empty? || !email_allowed?(normalized)
 
-      migrate_legacy_password!(password)
-      true
+      find_by('lower(email) = ?', normalized)
     end
 
-    # Devise はセッション（と remember me の Cookie）にこの値を入れ、リクエストのたびに照合する。
-    # session_token を含めておき、ログアウト時に更新することで、それ以前に発行された Cookie を無効にする
-    # （どの端末でログアウトしても、全端末のセッションが無効になる）。
-    def authenticatable_salt
-      "#{super}#{session_token}"
-    end
-
+    # セッションに入れておき、リクエストのたびに照合する値（AdminAuthentication）。
+    # ログアウト時に更新することで、それ以前に発行された Cookie を無効にする。
     def rotate_session_token!
       update_column(:session_token, SecureRandom.urlsafe_base64(32)) # rubocop:disable Rails/SkipsModelValidations
     end
 
     private
 
-    def migrate_legacy_password!(password)
-      update_columns( # rubocop:disable Rails/SkipsModelValidations
-        encrypted_password: Devise::Encryptor.digest(self.class, password),
-        old_password: nil
-      )
+    def email_must_be_allowed
+      return if email.blank? || self.class.email_allowed?(email)
+
+      errors.add(:email, "は #{self.class.allowed_email_patterns.join('、')} のアドレスを指定してください")
     end
   end
 end
