@@ -2,7 +2,21 @@
 
 require_relative 'boot'
 
-require 'rails/all'
+require 'rails'
+
+# rails/all から Action Mailbox を除いたもの。
+# Action Mailbox は使っておらず、読み込むだけで受信用のルート（POST /rails/action_mailbox/...）ができるので読み込まない。
+%w[
+  active_record/railtie
+  active_storage/engine
+  action_controller/railtie
+  action_view/railtie
+  action_mailer/railtie
+  active_job/railtie
+  action_cable/engine
+  action_text/engine
+  rails/test_unit/railtie
+].each { |railtie| require railtie }
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
