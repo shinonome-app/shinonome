@@ -4,8 +4,10 @@ require_relative 'boot'
 
 require 'rails'
 
-# rails/all から Action Mailbox を除いたもの。
-# Action Mailbox は使っておらず、読み込むだけで受信用のルート（POST /rails/action_mailbox/...）ができるので読み込まない。
+# rails/all から、使っていない Action Mailbox、Action Cable、Action Text を除いたもの。
+# 読み込むだけでルートができるものがあるので、使わないものは読み込まない。
+# - Action Mailbox: 受信用のルート（POST /rails/action_mailbox/...）
+# - Action Cable: WebSocket の接続口（/cable。bin/rails routes には出ない）
 %w[
   active_record/railtie
   active_storage/engine
@@ -13,8 +15,6 @@ require 'rails'
   action_view/railtie
   action_mailer/railtie
   active_job/railtie
-  action_cable/engine
-  action_text/engine
   rails/test_unit/railtie
 ].each { |railtie| require railtie }
 
