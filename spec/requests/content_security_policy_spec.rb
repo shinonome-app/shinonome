@@ -27,7 +27,7 @@ RSpec.describe 'Content Security Policy' do
 
   it 'uses a random nonce even before a session exists, and a new one per request' do
     nonces = Array.new(2) do
-      get new_receipt_path
+      get root_path
       response.headers['Content-Security-Policy'][/'nonce-([^']*)'/, 1]
     end
 
@@ -36,7 +36,7 @@ RSpec.describe 'Content Security Policy' do
   end
 
   it 'enforces the policy on public pages' do
-    get new_receipt_path
+    get root_path
 
     expect(response.headers['Content-Security-Policy']).to include("default-src 'self'")
   end

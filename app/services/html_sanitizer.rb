@@ -3,7 +3,7 @@
 # DB に保存された HTML 断片を許可リスト方式で sanitize する。管理画面の表示（ApplicationHelper#safe_html）で使う。
 #
 # 作品の備考などは管理者が HTML で書く前提で、公開サイト（komadome-rs）や図書カードのプレビューでは
-# sanitize せずにそのまま出力する。信頼できない入力は、公開フォームの側で受け付けない（ReceiptForm::SubWork）。
+# sanitize せずにそのまま出力する。信頼できない入力を受け付ける公開の申請フォームは、現在はない。
 #
 # 許可するタグ・属性は、既存データ（作品・人物・お知らせ・非公開メモ）で実際に使われているもの
 # （a, br, img, i, em, blockquote, s, font, h2 など）に、無害な書式タグを加えたもの。

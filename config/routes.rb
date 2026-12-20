@@ -7,27 +7,6 @@ Rails.application.routes.draw do
   # health check
   get 'up' => 'health#show'
 
-  resources :receipts, only: %i[new create index] do
-    collection do
-      post 'new_add_work', to: 'receipts#new_add_work'
-      post 'new_remove_work', to: 'receipts#new_remove_work'
-    end
-  end
-
-  namespace :receipts do
-    resources :previews, only: %i[create]
-    resources :edits, only: %i[create]
-    resources :thanks, only: %i[index]
-  end
-
-  resources :proofreads, only: %i[index new create]
-  namespace :proofreads do
-    resources :people, only: %i[index show]
-    resources :previews, only: %i[create]
-    resources :edits, only: %i[create]
-    resources :thanks, only: %i[index]
-  end
-
   resources :idlists, only: %i[index], path: 'idlist'
   namespace :idlists, path: 'idlist' do
     resources :workers, only: %i[index]
