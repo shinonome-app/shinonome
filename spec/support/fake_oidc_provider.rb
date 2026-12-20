@@ -11,6 +11,9 @@ require 'puma'
 class FakeOidcProvider
   CLIENT_ID = 'shinonome-spec'
   CLIENT_SECRET = 'shinonome-spec-secret'
+  # このクライアントに登録されているリダイレクト URI（rack-test の既定のホスト名でのコールバック）。
+  # 実際の IdP と同じく、これ以外の戻り先は受け付けない
+  REDIRECT_URI = 'http://example.org/admin/auth/oidc/callback'
 
   # 次のログインで返すアカウント（sub、email、email_verified）
   attr_accessor :account
@@ -78,19 +81,19 @@ class FakeOidcProvider
   def authorize(request)
     params = request.params
     valid = params['client_id'] == CLIENT_ID && params['response_type'] == 'code' &&
-            params['scope'].to_s.split.include?('openid') && params['redirect_uri'].present?
+            params['scope'].to_s.split.include?('openid') && params['redirect_uri'] == REDIRECT_URI
     return json({ error: 'invalid_request' }, status: 400) unless valid
 
     code = SecureRandom.hex(16)
-    @codes[code] = params.slice('redirect_uri', 'nonce', 'code_challenge', 'code_challenge_method')
-    [302, { 'location' => "#{params['redirect_uri']}?#{{ code:, state: params['state'] }.to_query}" }, []]
+    @codes[code] = params.slice('nonce', 'code_challenge', 'code_challenge_method')
+    [302, { 'location' => "#{REDIRECT_URI}?#{{ code:, state: params['state'] }.to_query}" }, []]
   end
 
   def token(request)
     grant = @codes.delete(request.params['code'])
     valid = grant && client_authenticated?(request) &&
             request.params['grant_type'] == 'authorization_code' &&
-            request.params['redirect_uri'] == grant['redirect_uri'] &&
+            request.params['redirect_uri'] == REDIRECT_URI &&
             pkce_verified?(grant, request.params['code_verifier'])
     return json({ error: 'invalid_grant' }, status: 400) unless valid
 
