@@ -2,9 +2,7 @@
 
 require 'rails_helper'
 
-# FIXME: Skip entire file due to Devise + Rails 8.0 compatibility issue with serialize_from_session
-# See: https://github.com/heartcombo/devise/issues/5668
-describe Admin::PersonSitesController, skip: 'Devise + Rails 8.0 compatibility issue' do
+describe Admin::PersonSitesController do
   let!(:user) { create(:user) }
   let!(:person) { create(:person) }
   let!(:site) { create(:site) }
@@ -26,9 +24,7 @@ describe Admin::PersonSitesController, skip: 'Devise + Rails 8.0 compatibility i
   end
 
   describe '#create' do
-    # FIXME: Devise + Rails 8.0 compatibility issue with serialize_from_session
-    # See: https://github.com/heartcombo/devise/issues/5668
-    it '人物詳細で関連づけをクリックすると関連づけられる', skip: 'Devise + Rails 8.0 compatibility issue' do
+    it '人物詳細で関連づけをクリックすると関連づけられる' do
       visit "/admin/people/#{person.id}/person_sites/text_searches"
 
       expect(page).to have_content('関連サイト検索結果一覧')

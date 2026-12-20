@@ -189,9 +189,6 @@ ja:
       shinonome/user:
         email: e-mail
         username: ユーザ名
-        password: パスワード
-        password_confirmation: パスワード（確認用）
-        current_password: 現在のパスワード
       site:
         id: "関連サイトID"
         name: "関連サイト名"

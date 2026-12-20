@@ -52,7 +52,7 @@ module Admin
 
       # Only allow a list of trusted parameters through.
       def user_params
-        params.require(:shinonome_user).permit(:login, :email, :username, :password, :password_confirmation)
+        params.require(:shinonome_user).permit(:email, :username)
       end
     end
   end

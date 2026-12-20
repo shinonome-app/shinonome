@@ -2,25 +2,16 @@
 
 # Rspec support module for sessions (sign in/out)
 module RequestSpecHelper
-  # from https://github.com/heartcombo/devise/wiki/How-To:-sign-in-and-out-a-user-in-Request-type-specs-(specs-tagged-with-type:-:request)
-  include Warden::Test::Helpers
+  include OmniauthSpecHelper
 
-  def self.included(base)
-    base.before { Warden.test_mode! }
-    base.after { Warden.test_reset! }
+  # 管理者としてログインする（IdP でのログインを模擬して、実際のログイン処理を通す）
+  def sign_in(user)
+    mock_idp_account(email: user.email)
+    post '/admin/auth/oidc'
+    follow_redirect!
   end
 
-  def sign_in(resource)
-    login_as(resource, scope: warden_scope(resource))
-  end
-
-  def sign_out(resource)
-    logout(warden_scope(resource))
-  end
-
-  private
-
-  def warden_scope(resource)
-    "admin_#{resource.class.name.underscore}".gsub('shinonome/', '').to_sym
+  def sign_out(_user = nil)
+    delete admin_sign_out_path
   end
 end

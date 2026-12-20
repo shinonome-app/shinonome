@@ -40,8 +40,8 @@ gem 'rails-i18n'
 # Component system for Rails
 gem 'view_component'
 
-# Authentication based on Rack/Warden
-gem 'devise', '~> 5.0'
+# 管理画面のログイン（OpenID Connect）
+gem 'omniauth_openid_connect'
 
 # Pagination in views
 gem 'pagy', '~> 9.0'

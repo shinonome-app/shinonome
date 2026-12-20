@@ -50,7 +50,7 @@ describe Admin::ReceiptsController do
       expect(page).to have_content('-1')
     end
 
-    it '再検索後、登録まで実行すると登録され申請内容詳細が表示される', skip: 'Rails 8 + Devise system test compatibility issue' do
+    it '再検索後、登録まで実行すると登録され申請内容詳細が表示される', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
       receipt = create(:receipt, :non_ordered, :without_worker)
 
       visit "/admin/receipts/#{receipt.id}/edit"
@@ -99,7 +99,7 @@ describe Admin::ReceiptsController do
       expect(page).to have_content('-1')
     end
 
-    it '耕作員と人物の再検索後、登録まで実行すると登録され申請内容詳細が表示される', skip: 'Rails 8 + Devise system test compatibility issue' do
+    it '耕作員と人物の再検索後、登録まで実行すると登録され申請内容詳細が表示される', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
       receipt = create(:receipt, :non_ordered, :without_worker, :without_person)
 
       visit "/admin/receipts/#{receipt.id}/edit"
@@ -136,7 +136,7 @@ describe Admin::ReceiptsController do
       Capybara.current_session.driver.browser.manage.window.resize_to(1280, 4000)
     end
 
-    it '人物（著者なし）耕作員を新規登録するとperson_id:0で登録される', skip: 'Rails 8 + Devise system test compatibility issue' do
+    it '人物（著者なし）耕作員を新規登録するとperson_id:0で登録される', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
       receipt = create(:receipt, :non_ordered, :without_person)
 
       visit "/admin/receipts/#{receipt.id}/edit"
@@ -176,7 +176,7 @@ describe Admin::ReceiptsController do
         expect(page).to have_content('同じ作家による、同一タイトル、同一仮名遣いの作品が、すでに登録されています。')
       end
 
-      it '警告が表示されてもそのまま申請できる', skip: 'Rails 8 + Devise system test compatibility issue' do
+      it '警告が表示されてもそのまま申請できる', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
         person = create(:person)
         work = create(:work)
         _work_person = create(:work_person, person:, work:, role_id: 1)
@@ -248,7 +248,7 @@ describe Admin::ReceiptsController do
         expect(page).to have_content('同じ作家による、同一タイトル、同一仮名遣いの作品が、すでに登録されています。')
       end
 
-      it '再検索後警告が出ても登録できる', skip: 'Rails 8 + Devise system test compatibility issue' do
+      it '再検索後警告が出ても登録できる', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
         person = create(:person, copyright_flag: false)
         work = create(:work)
         _work_person = create(:work_person, person:, work:, role_id: 1)
@@ -294,7 +294,7 @@ describe Admin::ReceiptsController do
         expect(page).to have_content('著作権フラグの「あり」「なし」が合致していません。')
       end
 
-      it '警告が表示されてもそのまま申請できる', skip: 'Rails 8 + Devise system test compatibility issue' do
+      it '警告が表示されてもそのまま申請できる', skip: 'FIXME: Devise を外した後も失敗する（原因は認証以外）' do
         person = create(:person, copyright_flag: false)
         receipt = create(:receipt,
                          :non_ordered,

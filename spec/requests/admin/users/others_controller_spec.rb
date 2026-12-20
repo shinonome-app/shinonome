@@ -6,16 +6,14 @@ RSpec.describe Admin::Users::OthersController do
   let(:valid_attributes) do
     {
       username: 'newuser',
-      email: 'newuser@example.com',
-      password: 'pass123#'
+      email: 'newuser@example.com'
     }
   end
 
   let(:invalid_attributes) do
     {
       username: nil,
-      email: 'newuser@example.com',
-      password: 'pass123#'
+      email: 'newuser@example.com'
     }
   end
 
@@ -28,6 +26,33 @@ RSpec.describe Admin::Users::OthersController do
     it 'returns http success' do
       get '/admin/users/others'
       expect(response).to have_http_status(:success)
+    end
+  end
+
+  describe 'POST /create' do
+    it 'ユーザー名とメールアドレスだけで管理者を追加する' do
+      expect do
+        post admin_users_others_url, params: { shinonome_user: valid_attributes }
+      end.to change(Shinonome::User, :count).by(1)
+
+      expect(response).to redirect_to(admin_users_others_url)
+    end
+
+    it '入力に不備があれば追加しない' do
+      expect do
+        post admin_users_others_url, params: { shinonome_user: invalid_attributes }
+      end.not_to change(Shinonome::User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
+  describe 'PATCH /update' do
+    it 'ログインに使うメールアドレスを変更する' do
+      patch admin_users_other_url(user2), params: { shinonome_user: { email: 'changed@example.com' } }
+
+      expect(response).to redirect_to(admin_users_others_url)
+      expect(user2.reload.email).to eq('changed@example.com')
     end
   end
 

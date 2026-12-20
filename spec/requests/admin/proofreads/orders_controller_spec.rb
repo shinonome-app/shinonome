@@ -10,7 +10,7 @@ RSpec.describe Admin::Proofreads::OrdersController do
   let(:proofread) { create(:proofread, worker:, work:) }
 
   before do
-    sign_in admin_user # Devise を使用している場合の認証
+    sign_in admin_user
   end
 
   describe 'GET #new' do

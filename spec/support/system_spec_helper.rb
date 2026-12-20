@@ -2,19 +2,14 @@
 
 # Rspec support module for sessions (sign in/out)
 module SystemSpecHelper
-  # from https://github.com/heartcombo/devise/wiki/How-To:-sign-in-and-out-a-user-in-Request-type-specs-(specs-tagged-with-type:-:request)
-  include Warden::Test::Helpers
+  include OmniauthSpecHelper
 
-  def self.included(base)
-    base.before { Warden.test_mode! }
-    base.after { Warden.test_reset! }
-  end
-
+  # 管理者としてログインする（IdP でのログインを模擬して、ログイン画面のボタンから入る）
   def sign_in(user)
-    login_as(user, scope: :admin_user)
-  end
-
-  def log_out
-    logout(:admin_user)
+    mock_idp_account(email: user.email)
+    visit '/admin/sign_in'
+    click_on 'ログイン'
+    # ログインが済んで管理画面のトップに着くまで待つ
+    expect(page).to have_current_path('/admin')
   end
 end

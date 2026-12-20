@@ -7,7 +7,7 @@ RSpec.describe Admin::TopPageContents::TailwindGuidesController do
     context 'without sign in' do
       it 'redirects to the login page' do
         get '/admin/top_page_content/tailwind_guide'
-        expect(response).to redirect_to(new_admin_user_session_path)
+        expect(response).to redirect_to(admin_sign_in_path)
       end
     end
 
