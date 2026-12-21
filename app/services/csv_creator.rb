@@ -3,6 +3,7 @@
 # 入力情報作成
 class CsvCreator
   CRLF = "\r\n"
+  BOM = "\uFEFF"
 
   def create_unfinished_zip(filename:)
     csv_filename = filename.sub(/zip\z/, 'csv')
@@ -46,7 +47,7 @@ class CsvCreator
   def write_inp(io)
     csv_header = "人物ID,著者名,作品ID,作品名,仮名遣い種別,翻訳者名等,入力者名,校正者名,状態,状態の開始日,底本名,出版社名,入力に使用した版#{CRLF}"
 
-    io.write(Shinonome::ExecCommand::BOM)
+    io.write(BOM)
     io.write(csv_header)
 
     Work.unpublished.eager_load(:workers).eager_load(:people).eager_load(:original_books).order(:sortkey, :sortkey2, :id, 'people.sortkey').each do |work|
@@ -83,7 +84,7 @@ class CsvCreator
   def write_finished(io)
     csv_header = "人物ID,著者名,作品ID,作品名,仮名遣い種別,翻訳者名等,入力者名,校正者名,状態,状態の開始日,底本名,出版社名,入力に使用した版,校正に使用した版#{CRLF}"
 
-    io.write(Shinonome::ExecCommand::BOM)
+    io.write(BOM)
     io.write(csv_header)
 
     Work.published.eager_load(:workers).eager_load(:people).eager_load(:original_books).order(:sortkey, :sortkey2, :id, 'people.sortkey').each do |work|
@@ -121,7 +122,7 @@ class CsvCreator
   def write_extended(io) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     csv_header = "作品ID,作品名,作品名読み,ソート用読み,副題,副題読み,原題,初出,分類番号,文字遣い種別,作品著作権フラグ,公開日,最終更新日,図書カードURL,人物ID,姓,名,姓読み,名読み,姓読みソート用,名読みソート用,姓ローマ字,名ローマ字,役割フラグ,生年月日,没年月日,人物著作権フラグ,底本名1,底本出版社名1,底本初版発行年1,入力に使用した版1,校正に使用した版1,底本の親本名1,底本の親本出版社名1,底本の親本初版発行年1,底本名2,底本出版社名2,底本初版発行年2,入力に使用した版2,校正に使用した版2,底本の親本名2,底本の親本出版社名2,底本の親本初版発行年2,入力者,校正者,テキストファイルURL,テキストファイル最終更新日,テキストファイル符号化方式,テキストファイル文字集合,テキストファイル修正回数,XHTML/HTMLファイルURL,XHTML/HTMLファイル最終更新日,XHTML/HTMLファイル符号化方式,XHTML/HTMLファイル文字集合,XHTML/HTMLファイル修正回数#{CRLF}" # rubocop:disable Layout/LineLength
 
-    io.write(Shinonome::ExecCommand::BOM)
+    io.write(BOM)
     io.write(csv_header)
 
     Work.published.eager_load(:workers).eager_load(:people).eager_load(:original_books).order(:sortkey, :sortkey2, :id, 'people.sortkey').each do |work|

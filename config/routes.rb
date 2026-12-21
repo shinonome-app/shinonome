@@ -108,10 +108,6 @@ Rails.application.routes.draw do
       resources :previews, only: %i[create]
     end
 
-    resources :exec_commands, only: %i[index new create] do
-      resource :download, only: %i[show], controller: 'exec_commands/downloads'
-    end
-
     resources :typesettings, only: %i[index show new create destroy] do
       resources :results, only: %i[index], controller: 'typesettings/results'
       resources :sources, only: %i[index], controller: 'typesettings/sources'

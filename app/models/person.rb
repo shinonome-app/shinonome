@@ -26,8 +26,6 @@
 #  updated_at      :datetime         not null
 #
 
-require 'csv'
-
 # 人物(著者等)
 class Person < ApplicationRecord
   PERSON_ID_TABLE = [
@@ -87,16 +85,6 @@ class Person < ApplicationRecord
       .order(:sortkey, :sortkey2, :id)
   }
 
-  def self.csv_header
-    "人物id,姓,姓読み,姓英字,名,名読み,名英字,生年月日,没年月日,著作権フラグ,email,url,人物について,人物基本名,備考,最終更新日,更新者,姓ソート用読み,名ソート用読み\r\n"
-  end
-
-  def to_csv
-    array = [id, last_name, last_name_kana, last_name_en, first_name, first_name_kana, first_name_en, born_on, died_on, copyright_char, person_secret&.email, url, description, basename, person_secret&.memo, updated_at, updated_by, sortkey, sortkey2]
-
-    CSV.generate_line(array, force_quotes: true, row_sep: "\r\n")
-  end
-
   def other_people
     other_person_ids = BasePerson.where(person_id: id).pluck(:original_person_id) +
                        BasePerson.where(original_person_id: id).pluck(:person_id)
@@ -114,10 +102,6 @@ class Person < ApplicationRecord
 
   def copyright_text
     copyright_flag ? '有' : '無'
-  end
-
-  def copyright_char
-    copyright_flag ? 't' : 'f'
   end
 
   def copyright_flag_name

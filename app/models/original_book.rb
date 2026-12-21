@@ -40,14 +40,4 @@ class OriginalBook < ApplicationRecord
 
   validates :booktype_id, presence: true # rubocop:disable Rails/RedundantPresenceValidationOnBelongsTo
   validates :title, presence: true
-
-  def self.csv_header
-    "bookid,書籍名,出版社名,初版発行年,入力に使用した版,校正に使用した版,種別フラグ,備考\r\n"
-  end
-
-  def to_csv
-    array = [work_id, title, publisher, first_pubdate, input_edition, proof_edition, booktype.name, original_book_secret&.memo]
-
-    CSV.generate_line(array, force_quotes: true, row_sep: "\r\n")
-  end
 end

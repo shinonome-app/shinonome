@@ -8,7 +8,6 @@
 
 RSpec/AnyInstance:
   Exclude:
-    - 'spec/requests/admin/exec_commands_controller_spec.rb'
     - 'spec/requests/admin/workfiles_controller_filesystem_spec.rb'
     - 'spec/requests/admin/workfiles_controller_spec.rb'
     - 'spec/services/workfile_creator_spec.rb'

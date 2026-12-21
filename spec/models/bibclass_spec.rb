@@ -16,9 +16,9 @@
 require 'rails_helper'
 
 RSpec.describe Bibclass do
-  describe '.csv_header' do
-    it '値は決め打ち' do
-      expect(Bibclass.csv_header).to eq "bookid,分類名,分類番号,備考\r\n"
+  describe '#to_s' do
+    it '分類名と分類番号をつなげて返す' do
+      expect(Bibclass.new(name: 'NDC', num: '913').to_s).to eq 'NDC 913'
     end
   end
 end
