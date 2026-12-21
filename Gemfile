@@ -8,17 +8,16 @@ ruby '3.4.13'
 # Rails は、使うフレームワークだけを入れる（config/application.rb で読み込むものと対応する）。
 # gem 'rails' は Action Cable、Action Mailbox、Action Text も入れるので使わない。
 rails_version = '8.1.4.1'
-%w[
-  activesupport
-  activemodel
-  activerecord
-  actionpack
-  actionview
-  actionmailer
-  activejob
-  activestorage
-  railties
-].each { |name| gem name, rails_version }
+
+gem 'activesupport', rails_version
+gem 'activemodel', rails_version
+gem 'activerecord', rails_version
+gem 'actionpack', rails_version
+gem 'actionview', rails_version
+gem 'actionmailer', rails_version
+gem 'activejob', rails_version
+gem 'activestorage', rails_version
+gem 'railties', rails_version
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 # gem 'sprockets-rails'
