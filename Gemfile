@@ -64,7 +64,7 @@ gem 'skylight'
 gem 'csv'
 gem 'nkf'
 
-# ZIP read/write (ExecCommand, Workfile, CsvCreator etc.)
+# ZIP read/write (Workfile, CsvCreator etc.)
 # 3.4+ prevents extracting entries outside the destination directory
 gem 'rubyzip', '>= 3.4'
 

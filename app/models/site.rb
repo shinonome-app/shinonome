@@ -12,8 +12,6 @@
 #  updated_at :datetime         not null
 #
 
-require 'csv'
-
 # 関連サイト
 class Site < ApplicationRecord
   belongs_to :updated_user,
@@ -34,14 +32,4 @@ class Site < ApplicationRecord
   validates :name, :url, presence: true
   normalizes :url, with: ->(url) { url.strip }
   validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
-
-  def self.csv_header
-    "関連サイトid,関連サイト名,関連サイトurl,関連サイト運営者名,email,備考,最終更新日,更新者\r\n"
-  end
-
-  def to_csv
-    array = [id, name, url, site_secret&.owner_name, site_secret&.email, site_secret&.memo, updated_at, updated_by]
-
-    CSV.generate_line(array, force_quotes: true, row_sep: "\r\n")
-  end
 end

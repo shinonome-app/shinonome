@@ -22,8 +22,6 @@
 #  fk_rails_...  (work_id => works.id)
 #
 
-require 'csv'
-
 # 作品サイト情報
 class WorkSite < ApplicationRecord
   belongs_to :work
