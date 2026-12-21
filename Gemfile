@@ -5,8 +5,20 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 ruby '3.4.13'
 
-# Bundle edge Rails instead: gem 'rails', github: 'rails/rails', branch: 'main'
-gem 'rails', '8.1.4.1'
+# Rails は、使うフレームワークだけを入れる（config/application.rb で読み込むものと対応する）。
+# gem 'rails' は Action Cable、Action Mailbox、Action Text も入れるので使わない。
+rails_version = '8.1.4.1'
+%w[
+  activesupport
+  activemodel
+  activerecord
+  actionpack
+  actionview
+  actionmailer
+  activejob
+  activestorage
+  railties
+].each { |name| gem name, rails_version }
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 # gem 'sprockets-rails'
