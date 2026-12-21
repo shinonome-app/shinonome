@@ -15,5 +15,9 @@
 require 'rails_helper'
 
 RSpec.describe Site do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe 'url' do
+    subject { build(:site) }
+
+    it_behaves_like 'an http url attribute'
+  end
 end

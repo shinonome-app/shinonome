@@ -80,7 +80,8 @@ class Workfile < ApplicationRecord
   validates :file_encoding_id, presence: true # rubocop:disable Rails/RedundantPresenceValidationOnBelongsTo
   validates :file_encoding_id, numericality: { only_integer: true }, if: -> { file_encoding_id.present? }
 
-  validates :url, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }, allow_blank: true
+  normalizes :url, with: ->(url) { url.strip }
+  validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
   # ファイル名に使用可能な文字：英数字、ハイフン、アンダースコア、ドットのみ。
   # `.` や `..` にならないよう先頭は英数字に限る（DB の CHECK 制約 workfiles_filename_format と同じ条件）
   FILENAME_FORMAT = /\A[a-zA-Z0-9][a-zA-Z0-9\-_.]*\z/

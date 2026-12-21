@@ -68,7 +68,8 @@ class Person < ApplicationRecord
   validates :last_name, :last_name_kana, presence: true
   validates :copyright_flag, inclusion: { in: [true, false] }
   validates :input_count, :publish_count, numericality: { only_integer: true }, allow_nil: true
-  validates :url, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }, allow_blank: true
+  normalizes :url, with: ->(url) { url.strip }
+  validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
 
   scope :with_name_firstchar, lambda { |char|
     if char.blank? || char == 'その他'
