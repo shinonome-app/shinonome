@@ -39,6 +39,12 @@
 require 'rails_helper'
 
 RSpec.describe Workfile do
+  describe 'url' do
+    subject { build(:workfile, work: create(:work)) }
+
+    it_behaves_like 'an http url attribute'
+  end
+
   describe '.parse' do
     context 'zipの場合' do
       let!(:work) { create(:work, :with_person, :with_zip_workfile) }
