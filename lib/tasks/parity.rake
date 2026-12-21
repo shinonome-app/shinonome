@@ -6,14 +6,16 @@ require 'English'
 # 公開対象データのみを含む data-only dump を生成する。
 #
 # 設計の前提（重要）:
-#   - komadome が読むのは公開サイトに出るデータのみ。機密は *_secrets と
-#     shinonome スキーマ、および shinonome 内部テーブル(proofreads/receipts 等)に隔離されている。
-#   - work_status_id が公開対象(1=公開, 3..11=作業中として公開)以外の作品は
-#     公開サイトに出ないため、public な dump には含めてはならない。
 #   - 出力した dump は public リポジトリ(komadome-parity-data 等)にコミットする想定。
+#   - dump に入るのは public_tables に挙げたテーブルだけ。挙げていないテーブルは、
+#     あとから追加されたものを含めて dump に入らない。
+#   - 挙げたテーブルの中でも、公開サイトに出ない行（非公開の作品とその従属行、
+#     下書き、公開日が先のお知らせなど）は消してから dump する。
+#   - work_status_id が公開対象(1=公開, 3..11=作業中として公開)以外の作品は
+#     公開サイトに出ないため、dump には含めてはならない。
 #
-# 安全策: 一時DBへコピーした上で「機密テーブルを TRUNCATE」「非公開 work と従属行を DELETE」
-# してから dump する。dump 側のフィルタに頼らず、データ自体を消し切る fail-safe 方式。
+# 安全策: 一時DBへコピーした上で「一覧にないテーブルを DROP」「公開サイトに出ない行を DELETE」
+# してから、一覧のテーブルだけを指定して dump する。
 #
 # 使い方:
 #   bin/rails parity:export_dump                       # 接続中のDBから生成
@@ -29,15 +31,14 @@ namespace :parity do
     # 2=非公開, 12..15(入力取り消し/校了(点検前)/校正受領/公開保留)は公開対象外。
     public_status_ids = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
-    # komadome が読まない、機密/内部テーブル。temp DB 上で TRUNCATE して空にする。
-    # (*_secrets は実行時に information_schema から動的に追加する)
-    base_sensitive_tables = %w[
-      proofreads receipts typesettings users
-      active_storage_attachments active_storage_blobs active_storage_variant_records
+    # dump に入れるテーブル。komadome / komadome-rs が公開サイトの生成に読むものだけを挙げる。
+    # テーブルを足すときは、公開サイトに出ない行や列がないことを確かめ、あれば下の cleanup_sql で消す。
+    public_tables = %w[
+      booktypes charsets compresstypes file_encodings filetypes kana_types roles work_statuses worker_roles
+      works people workers sites base_people person_sites
+      work_people work_workers work_sites workfiles original_books bibclasses
+      news_entries editable_contents
     ]
-
-    # 非公開 work を消す前に DELETE が必要な、works を参照する従属テーブル。
-    work_dependent_tables = %w[work_people work_workers work_sites workfiles original_books]
 
     out_path = ENV.fetch('PARITY_DUMP_OUT', Rails.root.join('tmp/parity_dump.sql.gz').to_s)
     tmp_db   = ENV.fetch('PARITY_TMP_DB', 'parity_export_tmp')
@@ -69,31 +70,53 @@ namespace :parity do
       restore.close
       abort('pg_dump/pg_restore failed') unless $CHILD_STATUS.success?
 
-      # 2) 一時DB上で機密/非公開データを削除
-      sensitive = (base_sensitive_tables + secret_table_names(env, tmp_db)).uniq
+      # 2) 一時DB上で、一覧にないテーブルと、公開サイトに出ない行を削除
+      all_tables = parity_query(env, tmp_db, "SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+      missing = public_tables - all_tables
+      abort("[parity] tables not found in the database: #{missing.join(', ')}") if missing.any?
+
+      excluded_tables = (all_tables - public_tables).sort
+      puts "[parity] excluded tables: #{excluded_tables.join(', ')}"
+
+      # works を参照するテーブルは、列の有無から求める（挙げ忘れで非公開作品の行が残らないように）
+      in_list = public_tables.map { |t| "'#{t}'" }.join(', ')
+      work_dependent_tables = parity_query(env, tmp_db, <<~SQL.squish)
+        SELECT table_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND column_name = 'work_id' AND table_name IN (#{in_list})
+        ORDER BY table_name
+      SQL
+
       status_csv = public_status_ids.join(',')
-      dep_deletes = work_dependent_tables.map do |t|
-        %(DELETE FROM #{t} WHERE work_id NOT IN (SELECT id FROM works WHERE work_status_id IN (#{status_csv}));)
-      end
+      public_works = "SELECT id FROM works WHERE work_status_id IN (#{status_csv})"
+      today = Time.zone.today.iso8601
 
       cleanup_sql = <<~SQL.squish
         BEGIN;
         DROP SCHEMA IF EXISTS shinonome CASCADE;
-        #{sensitive.map { |t| "TRUNCATE TABLE #{t} CASCADE;" }.join("\n")}
-        #{dep_deletes.join("\n")}
+        #{excluded_tables.map { |t| %(DROP TABLE "#{t.gsub('"', '""')}" CASCADE;) }.join("\n")}
+        #{work_dependent_tables.map { |t| "DELETE FROM #{t} WHERE work_id IS NULL OR work_id NOT IN (#{public_works});" }.join("\n")}
         DELETE FROM works WHERE work_status_id NOT IN (#{status_csv});
+        DELETE FROM sites
+          WHERE id NOT IN (SELECT site_id FROM work_sites) AND id NOT IN (SELECT site_id FROM person_sites);
+        DELETE FROM editable_contents WHERE status <> 'published';
+        DELETE FROM news_entries WHERE published_on IS NULL OR published_on > DATE '#{today}';
+        UPDATE works SET user_id = 0;
+        UPDATE people SET updated_by = NULL;
+        UPDATE sites SET updated_by = NULL;
+        UPDATE workers SET updated_by = NULL;
         COMMIT;
       SQL
 
-      puts "[parity] sanitizing (truncate #{sensitive.size} tables, keep statuses #{status_csv})..."
+      puts "[parity] sanitizing (drop #{excluded_tables.size} tables, keep statuses #{status_csv})..."
       sh_env.call(['psql', '-v', 'ON_ERROR_STOP=1', '-q', '-d', tmp_db, '-c', cleanup_sql])
 
-      # 3) sanitize 済み一時DBを data-only で dump して gzip
-      puts '[parity] dumping sanitized data...'
+      # 3) sanitize 済み一時DBから、一覧のテーブルだけを data-only で dump して gzip
+      puts "[parity] dumping #{public_tables.size} tables..."
       require 'zlib'
       FileUtils.mkdir_p(File.dirname(out_path))
+      table_args = public_tables.map { |t| "--table=public.#{t}" }
       reader = IO.popen(env, ['pg_dump', '--data-only', '--no-owner', '--disable-triggers',
-                              '--exclude-schema=shinonome', tmp_db])
+                              '--strict-names', *table_args, tmp_db])
       Zlib::GzipWriter.open(out_path) { |gz| IO.copy_stream(reader, gz) }
       reader.close
       abort('pg_dump (data-only) failed') unless $CHILD_STATUS.success?
@@ -104,10 +127,10 @@ namespace :parity do
     end
   end
 
-  # public スキーマ内の *_secrets テーブル名を取得する
-  def secret_table_names(env, db)
-    sql = "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE '%\\_secrets';"
-    out = IO.popen(env, ['psql', '-At', '-d', db, '-c', sql], &:read)
+  # SQL を実行し、結果の 1 列目を行ごとの配列で返す
+  def parity_query(env, db, sql)
+    out = IO.popen(env, ['psql', '-At', '-v', 'ON_ERROR_STOP=1', '-d', db, '-c', sql], &:read)
+    abort("psql failed: #{sql}") unless $CHILD_STATUS.success?
     out.to_s.split("\n").map(&:strip).reject(&:empty?)
   end
 end
