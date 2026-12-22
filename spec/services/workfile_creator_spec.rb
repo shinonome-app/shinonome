@@ -144,6 +144,32 @@ RSpec.describe WorkfileCreator do
         expect(result.workfile.filesystem.read).to eq('updated content')
         expect(result.message).to eq('ワークファイルが正常に更新されました。')
       end
+
+      it '検証で弾かれるファイル名なら、ディスクに何も書かずに失敗する' do
+        original_path = workfile.filesystem.path
+        bad_file = StringIO.new('bad content')
+        bad_file.define_singleton_method(:original_filename) { 'a b;c.zip' }
+
+        result = service.update(workfile, {}, bad_file)
+
+        expect(result).to be_failure
+        expect(result.validation_error?).to be true
+        expect(File.exist?(File.join(File.dirname(original_path), 'a b;c.zip'))).to be false
+        expect(File.read(original_path)).to eq('test content')
+        expect(Dir.glob("#{original_path}*")).to eq([original_path.to_s])
+      end
+
+      it '書き込みのあとで失敗したら、更新前のパスに元のファイルを戻し、DB のファイル名も戻す' do
+        original_path = workfile.filesystem.path
+        allow(workfile).to receive(:save).and_raise(StandardError, 'boom')
+
+        result = service.update(workfile, { charset_id: charset.id }, new_uploaded_file)
+
+        expect(result).to be_failure
+        expect(File.read(original_path)).to eq('test content')
+        expect(Dir.glob(File.join(File.dirname(original_path), '*'))).to eq([original_path.to_s])
+        expect(Workfile.find(workfile.id).filename).to eq('original.zip')
+      end
     end
 
     context 'with metadata update only' do

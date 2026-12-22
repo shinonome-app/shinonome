@@ -46,29 +46,36 @@ class WorkfileCreator
 
   # ファイル付きでの更新
   def update_with_file(workfile, workfile_params, uploaded_file)
-    backup_path = create_backup(workfile)
     old_file_path = workfile.filesystem.path
 
+    # generate_filename が新しい種別を参照できるよう、先に属性を反映する
+    workfile.assign_attributes(workfile_params)
+    workfile.filename = uploaded_file.original_filename
+
+    # ディスクに書く前に検証する（検証で弾かれる名前のファイルを保存先に残さないため）
+    return Result.failure(workfile, 'バリデーションエラー', :validation_error) unless workfile.valid?
+
+    backup_path = create_backup(old_file_path)
+
     begin
-      # generate_filename が新しい種別を参照できるよう、先に属性を反映する
-      workfile.assign_attributes(workfile_params)
-      workfile.filename = uploaded_file.original_filename
+      # 途中で失敗したら、assign_generated_filename の save! を含む DB の変更も取り消す
+      saved = Workfile.transaction do
+        save_file_and_convert(workfile, uploaded_file)
+        assign_generated_filename(workfile)
+        workfile.save || raise(ActiveRecord::Rollback)
+      end
 
-      save_file_and_convert(workfile, uploaded_file)
-
-      assign_generated_filename(workfile)
-
-      if workfile.save
+      if saved
         # ファイル名(パス)が変わった場合は旧ファイルを削除
         remove_stale_file(old_file_path, workfile.filesystem.path)
         cleanup_backup(backup_path)
         Result.success(workfile, 'ワークファイルが正常に更新されました。')
       else
-        restore_from_backup(workfile, backup_path)
+        rollback_file(workfile, old_file_path, backup_path)
         Result.failure(workfile, 'バリデーションエラー', :validation_error)
       end
     rescue StandardError => e
-      restore_from_backup(workfile, backup_path)
+      rollback_file(workfile, old_file_path, backup_path)
       Result.failure(workfile, "ファイル更新に失敗しました: #{e.message}", :file_update_error)
     end
   end
@@ -124,19 +131,27 @@ class WorkfileCreator
   end
 
   # バックアップファイル作成
-  def create_backup(workfile)
-    return nil unless workfile.filesystem.exists?
+  def create_backup(path)
+    return nil unless path && File.exist?(path)
 
-    backup_path = "#{workfile.filesystem.path}.backup"
-    FileUtils.cp(workfile.filesystem.path, backup_path)
+    backup_path = "#{path}.backup"
+    FileUtils.cp(path, backup_path)
     backup_path
   end
 
-  # バックアップから復元
-  def restore_from_backup(workfile, backup_path)
-    return unless backup_path && File.exist?(backup_path)
+  # 更新に失敗したとき、新しく書いたファイルを消し、更新前のパスにバックアップを戻す。
+  # 復元先は更新後のファイル名ではなく、控えておいた更新前のパスを使う
+  def rollback_file(workfile, old_file_path, backup_path)
+    new_path = workfile.filesystem.path
+    FileUtils.rm_f(new_path) if new_path && old_file_path && new_path.to_s != old_file_path.to_s
+    restore_from_backup(old_file_path, backup_path)
+  end
 
-    FileUtils.mv(backup_path, workfile.filesystem.path)
+  # バックアップから復元
+  def restore_from_backup(path, backup_path)
+    return unless path && backup_path && File.exist?(backup_path)
+
+    FileUtils.mv(backup_path, path)
   end
 
   # バックアップファイル削除
