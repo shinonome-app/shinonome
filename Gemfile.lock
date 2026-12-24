@@ -76,8 +76,8 @@ GEM
     bigdecimal (4.1.2)
     bindata (3.0.1)
     bindex (0.8.1)
-    bootsnap (1.18.3)
-      msgpack (~> 1.2)
+    bootsnap (1.27.1)
+      msgpack (~> 1.5)
     brakeman (8.1.0)
       racc
     builder (3.3.0)
@@ -160,14 +160,16 @@ GEM
       bindata
       faraday (~> 2.0)
       faraday-follow_redirects
-    kamal (2.7.0)
+    kamal (2.13.0)
       activesupport (>= 7.0)
       base64 (~> 0.2)
       bcrypt_pbkdf (~> 1.0)
       concurrent-ruby (~> 1.2)
       dotenv (~> 3.1)
       ed25519 (~> 1.4)
-      net-ssh (~> 7.3)
+      net-scp (>= 4.1, < 5.0)
+      net-sftp (>= 4.0, < 5.0)
+      net-ssh (>= 7.3, < 9.0)
       sshkit (>= 1.23.0, < 2.0)
       thor (~> 1.3)
       zeitwerk (>= 2.6.18, < 3.0)
@@ -284,9 +286,6 @@ GEM
       activesupport (>= 7.0.0)
       rack
       railties (>= 7.0.0)
-    psych (5.4.0)
-      date
-      stringio
     public_suffix (7.1.0)
     puma (7.2.3)
       nio4r (~> 2.0)
@@ -339,9 +338,14 @@ GEM
       ffi (~> 1.0)
     rb_sys (0.9.128)
       rake-compiler-dock (= 1.12.0)
-    rdoc (7.2.0)
+    rbs (4.4.0)
+      logger
+      prism (>= 1.6.0)
+      tsort
+    rdoc (8.2.0)
       erb
-      psych (>= 4.0.0)
+      prism (>= 1.6.0)
+      rbs (>= 4.0.0)
       tsort
     regexp_parser (2.10.0)
     reline (0.6.3)
@@ -413,7 +417,6 @@ GEM
       net-sftp (>= 2.1.2)
       net-ssh (>= 2.8.0)
       ostruct
-    stringio (3.2.0)
     swd (2.0.3)
       activesupport (>= 3)
       attr_required (>= 0.0.5)
