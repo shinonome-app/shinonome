@@ -9,7 +9,7 @@
 #  filesize         :integer
 #  last_updated_on  :date
 #  registered_on    :date
-#  revision_count   :integer
+#  revision_count   :integer          default(0), not null
 #  url              :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -39,6 +39,34 @@
 require 'rails_helper'
 
 RSpec.describe Workfile do
+  describe 'revision_count' do
+    it '新しい作品ファイルでは 0 になる' do
+      expect(Workfile.new.revision_count).to eq(0)
+    end
+
+    it '空にはできない' do
+      workfile = create(:workfile)
+      workfile.revision_count = nil
+
+      expect(workfile).not_to be_valid
+      expect(workfile.errors[:revision_count]).to be_present
+    end
+
+    it '小数にはできない' do
+      workfile = create(:workfile)
+      workfile.revision_count = 1.5
+
+      expect(workfile).not_to be_valid
+    end
+
+    it '旧システムから引き継いだ負の値のままでも保存できる' do
+      workfile = create(:workfile)
+      workfile.update_column(:revision_count, -1) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(workfile.reload).to be_valid
+    end
+  end
+
   describe 'url' do
     subject { build(:workfile, work: create(:work)) }
 

@@ -51,6 +51,12 @@ RSpec.describe WorkfileCreator do
         expect(result.workfile.filesystem.exists?).to be true
         expect(result.workfile.filesystem.read).to eq('test content')
       end
+
+      it '修正回数を指定しなければ 0 になる' do
+        result = service.create(valid_params, uploaded_file)
+
+        expect(result.workfile.reload.revision_count).to eq(0)
+      end
     end
 
     context 'ファイル名の自動採番（旧DBと同じ規則）' do
@@ -145,6 +151,43 @@ RSpec.describe WorkfileCreator do
         expect(result.message).to eq('ワークファイルが正常に更新されました。')
       end
 
+      it 'ファイルを差し替えると、修正回数が 1 増える' do
+        expect { service.update(workfile, { charset_id: charset.id }, new_uploaded_file) }
+          .to change { workfile.reload.revision_count }.from(1).to(2)
+      end
+
+      it '画面の修正回数が元の値のままなら、差し替えで 1 増える' do
+        result = service.update(workfile, { revision_count: '1' }, new_uploaded_file)
+
+        expect(result).to be_success
+        expect(workfile.reload.revision_count).to eq(2)
+      end
+
+      it '画面で修正回数を書き換えていたら、入力された値をそのまま使う' do
+        result = service.update(workfile, { revision_count: '5' }, new_uploaded_file)
+
+        expect(result).to be_success
+        expect(workfile.reload.revision_count).to eq(5)
+      end
+
+      it '旧システムから引き継いだ負の修正回数でも、差し替えて 1 増やせる' do
+        workfile.update_column(:revision_count, -1) # rubocop:disable Rails/SkipsModelValidations
+
+        result = service.update(workfile, { charset_id: charset.id }, new_uploaded_file)
+
+        expect(result).to be_success
+        expect(workfile.reload.revision_count).to eq(0)
+      end
+
+      it '差し替えに失敗したら、修正回数は増えない' do
+        allow(workfile).to receive(:save).and_raise(StandardError, 'boom')
+
+        result = service.update(workfile, { charset_id: charset.id }, new_uploaded_file)
+
+        expect(result).to be_failure
+        expect(Workfile.find(workfile.id).revision_count).to eq(1)
+      end
+
       it '検証で弾かれるファイル名なら、ディスクに何も書かずに失敗する' do
         original_path = workfile.filesystem.path
         bad_file = StringIO.new('bad content')
@@ -179,6 +222,11 @@ RSpec.describe WorkfileCreator do
         expect(result).to be_success
         expect(result.workfile.workfile_secret.memo).to eq('updated memo')
         expect(result.message).to eq('ワークファイルが正常に更新されました。')
+      end
+
+      it 'ファイルを差し替えなければ、修正回数は変わらない' do
+        expect { service.update(workfile, { charset_id: charset.id }, nil) }
+          .not_to(change { workfile.reload.revision_count })
       end
     end
 

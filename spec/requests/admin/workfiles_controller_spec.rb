@@ -53,6 +53,12 @@ RSpec.describe Admin::WorkfilesController do
       expect(response).to be_successful
     end
 
+    it '修正回数の欄に 0 が入っている' do
+      get new_admin_work_workfile_url(work)
+      field = response.body[/<input[^>]*name="workfile\[revision_count\]"[^>]*>/]
+      expect(field).to include('value="0"')
+    end
+
     it 'displays the new workfile form' do
       get new_admin_work_workfile_url(work)
       expect(response.body).to include('作品ファイル')
@@ -172,9 +178,23 @@ RSpec.describe Admin::WorkfilesController do
       end
     end
 
+    context '修正回数を空にした場合' do
+      it '更新せずにフォームを再表示する' do
+        patch admin_work_workfile_url(work, workfile), params: { workfile: { revision_count: '' } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(workfile.reload.revision_count).to eq(1)
+      end
+    end
+
     context 'with file upload' do
       let(:new_file) { fixture_file_upload('zip/sample.zip') }
       let(:params_with_file) { { workfile_secret_attributes: { memo: 'updated with file' }, workdata: new_file } }
+
+      it 'ファイルを差し替えると、修正回数が 1 増える' do
+        expect { patch admin_work_workfile_url(work, workfile), params: { workfile: params_with_file.merge(revision_count: '1') } }
+          .to change { workfile.reload.revision_count }.from(1).to(2)
+      end
 
       it 'updates workfile with new file' do
         patch admin_work_workfile_url(work, workfile), params: { workfile: params_with_file }

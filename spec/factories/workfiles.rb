@@ -9,7 +9,7 @@
 #  filesize         :integer
 #  last_updated_on  :date
 #  registered_on    :date
-#  revision_count   :integer
+#  revision_count   :integer          default(0), not null
 #  url              :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
