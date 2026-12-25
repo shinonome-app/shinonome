@@ -51,6 +51,7 @@ class WorkfileCreator
     # generate_filename が新しい種別を参照できるよう、先に属性を反映する
     workfile.assign_attributes(workfile_params)
     workfile.filename = uploaded_file.original_filename
+    increment_revision_count(workfile)
 
     # ディスクに書く前に検証する（検証で弾かれる名前のファイルを保存先に残さないため）
     return Result.failure(workfile, 'バリデーションエラー', :validation_error) unless workfile.valid?
@@ -78,6 +79,13 @@ class WorkfileCreator
       rollback_file(workfile, old_file_path, backup_path)
       Result.failure(workfile, "ファイル更新に失敗しました: #{e.message}", :file_update_error)
     end
+  end
+
+  # 画面で修正回数を書き換えていた場合は、入力された値をそのまま使う
+  def increment_revision_count(workfile)
+    return if workfile.revision_count_changed?
+
+    workfile.revision_count = workfile.revision_count.to_i + 1
   end
 
   # メタデータのみの更新

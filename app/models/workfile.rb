@@ -9,7 +9,7 @@
 #  filesize         :integer
 #  last_updated_on  :date
 #  registered_on    :date
-#  revision_count   :integer
+#  revision_count   :integer          default(0), not null
 #  url              :text
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -79,6 +79,7 @@ class Workfile < ApplicationRecord
   validates :compresstype_id, numericality: { only_integer: true }, if: -> { compresstype_id.present? }
   validates :file_encoding_id, presence: true # rubocop:disable Rails/RedundantPresenceValidationOnBelongsTo
   validates :file_encoding_id, numericality: { only_integer: true }, if: -> { file_encoding_id.present? }
+  validates :revision_count, numericality: { only_integer: true }
 
   normalizes :url, with: ->(url) { url.strip }
   validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
