@@ -174,4 +174,34 @@ RSpec.describe Work do
       expect(Work.unpublished).to include(w13, w14)
     end
   end
+
+  describe '.in_reading_order' do
+    let(:series) { { title: 'シリーズ', title_kana: 'しりいず', sortkey: 'しりいす' } }
+
+    it '現行サイトと同じ読みの順 (sortkey、作品名読み、副題読み) に並べる' do
+      second = create(:work, **series, subtitle: '02 二話', subtitle_kana: '02 にわ')
+      first = create(:work, **series, subtitle: '01 一話', subtitle_kana: '01 いちわ')
+      other_reading = create(:work, title: 'しりいす', title_kana: 'しりいす', sortkey: 'しりいす',
+                                    subtitle: '99 別', subtitle_kana: '99 べつ')
+
+      works = Work.where(id: [second, first, other_reading]).in_reading_order
+      expect(works).to eq([other_reading, first, second])
+    end
+
+    it '副題読みのない作品 (NULL でも空文字列でも) を、ある作品より先に並べる' do
+      with_subtitle = create(:work, **series, subtitle: '01 一話', subtitle_kana: '01 いちわ')
+      null_subtitle = create(:work, **series, subtitle: nil, subtitle_kana: nil)
+      empty_subtitle = create(:work, **series, subtitle: '', subtitle_kana: '')
+
+      works = Work.where(id: [with_subtitle, null_subtitle, empty_subtitle]).in_reading_order
+      expect(works).to eq([null_subtitle, empty_subtitle, with_subtitle])
+    end
+
+    it '読みがすべて同じ作品は id の順に並べる' do
+      later = create(:work, **series, subtitle: nil, subtitle_kana: nil)
+      earlier = create(:work, **series, subtitle: nil, subtitle_kana: nil)
+
+      expect(Work.where(id: [earlier, later]).in_reading_order).to eq([later, earlier].sort_by(&:id))
+    end
+  end
 end

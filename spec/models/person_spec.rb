@@ -34,4 +34,37 @@ RSpec.describe Person do
 
     it_behaves_like 'an http url attribute'
   end
+
+  describe '.in_reading_order' do
+    it '現行サイトと同じ読みの順に並べる (sortkey が同じなら、姓読みを sortkey2 より先に比べる)' do
+      iba = create(:person, last_name: '伊庭', last_name_kana: 'いば', sortkey: 'いは',
+                            first_name: '心猿', first_name_kana: 'しんえん', sortkey2: 'しんえん')
+      iha = create(:person, last_name: '伊波', last_name_kana: 'いは', sortkey: 'いは',
+                            first_name: '普猷', first_name_kana: 'ふゆう', sortkey2: 'ふゆう')
+
+      expect(Person.where(id: [iba, iha]).in_reading_order).to eq([iha, iba])
+    end
+
+    it '読みがすべて同じ人物は、姓、名、id の順に並べる' do
+      reading = { last_name_kana: 'いとう', sortkey: 'いとう', first_name: '六郎', first_name_kana: 'ろくろう', sortkey2: 'ろくろう' }
+      ito_fuji = create(:person, last_name: '伊藤', **reading)
+      ito_higashi = create(:person, last_name: '伊東', **reading)
+      ito_higashi_later = create(:person, last_name: '伊東', **reading)
+
+      people = Person.where(id: [ito_fuji, ito_higashi, ito_higashi_later]).in_reading_order
+      expect(people).to eq([ito_higashi, ito_higashi_later, ito_fuji])
+    end
+  end
+
+  describe '.with_unpublished_works_by_kana' do
+    it '作業中の作品を持つ人物を、読みの順で、重複なく返す' do
+      iba = create(:person, last_name: '伊庭', last_name_kana: 'いば', sortkey: 'いは', sortkey2: 'しんえん')
+      iha = create(:person, last_name: '伊波', last_name_kana: 'いは', sortkey: 'いは', sortkey2: 'ふゆう')
+      published_only = create(:person, last_name: '井上', last_name_kana: 'いのうえ', sortkey: 'いのうえ')
+      [iba, iba, iha].each { |person| create(:work_person, person:, work: create(:work, work_status_id: 3), role_id: 1) }
+      create(:work_person, person: published_only, work: create(:work, work_status_id: 1, started_on: 1.year.ago), role_id: 1)
+
+      expect(Person.with_unpublished_works_by_kana('い').where(id: [iba, iha, published_only])).to eq([iha, iba])
+    end
+  end
 end

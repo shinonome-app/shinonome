@@ -89,6 +89,13 @@ class Work < ApplicationRecord
   scope :unpublished, ->(date = Time.zone.today) { where('work_status_id in (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15) OR (work_status_id = 1 AND started_on > ?)', date) }
   scope :not_proofread, -> { where('work_status_id in (5, 6)') }
 
+  # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:
+  # sortkey、作品名読み、副題読み (副題読みのないものが先)。最後は id で決める。
+  # komadome-rs の export の SQL (work_indexes.sql など) と同じ規則。変えるときは両方を変える。
+  scope :in_reading_order, lambda {
+    order(:sortkey, :title_kana, arel_table[:subtitle_kana].asc.nulls_first, :id)
+  }
+
   scope :without_authors, lambda {
     left_outer_joins(:work_people)
       .group('works.id')
