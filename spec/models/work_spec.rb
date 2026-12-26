@@ -348,6 +348,16 @@ RSpec.describe Work do
       expect(works).to eq([null_subtitle, empty_subtitle, with_subtitle])
     end
 
+    it 'DB のロケールによらず、文字コードの順に並べる (記号、ひらがな、カタカナの順)' do
+      katakana = create(:work, sortkey: 'アメリカ')
+      hiragana = create(:work, sortkey: 'はなし')
+      quoted = create(:work, sortkey: '「あ」')
+      first_kana = create(:work, sortkey: 'あさ')
+
+      works = Work.where(id: [katakana, hiragana, quoted, first_kana]).in_reading_order
+      expect(works).to eq([quoted, first_kana, hiragana, katakana])
+    end
+
     it '読みがすべて同じ作品は id の順に並べる' do
       later = create(:work, **series, subtitle: nil, subtitle_kana: nil)
       earlier = create(:work, **series, subtitle: nil, subtitle_kana: nil)
