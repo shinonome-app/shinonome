@@ -1,11 +1,20 @@
 bgcolor: scalar
+column_nav: []{
+  column: scalar
+  display: scalar
+  is_current: bool
+}
 page_title: scalar
 sections: []{
   kana_char: scalar
   people: []{
+    base_people: []{
+      id: scalar
+      name: scalar
+    }
     copyright_flag: bool
     id: scalar
     name: scalar
-    total_count: scalar
+    published_count: scalar
   }
 }

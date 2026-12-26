@@ -86,9 +86,9 @@
             <br>{[ work.subtitle ]}
           </td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.kana_type ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.author_text ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.base_author_text ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.translator_text ]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.base_author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.non_author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
         </tr>
 {[/each]}
       </table>

@@ -400,7 +400,7 @@
         これまでに公開したそらもようから、一里塚となるような、重要な話題をピックアップしました。
         <ul class="m-2">
           {[-#each topics as topic -]}
-          <li class="my-1">{[ topic.published_on ]} <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/soramoyou/soramoyou{[ topic.year ]}#{[ topic.id ]}">{[ topic.title ]}</a></li>
+          <li class="my-1">{[ topic.published_on ]} <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/soramoyou/soramoyou{[ topic.year ]}.html#{[ topic.anchor ]}">{[ topic.title ]}</a></li>
           {[-/each-]}
         </ul>
       </td>

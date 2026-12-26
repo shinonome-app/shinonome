@@ -3,6 +3,10 @@ page_title: scalar
 sections: []{
   kana_char: scalar
   people: []{
+    base_people: []{
+      id: scalar
+      name: scalar
+    }
     copyright_flag: bool
     id: scalar
     name: scalar

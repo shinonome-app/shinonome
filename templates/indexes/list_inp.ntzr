@@ -39,7 +39,7 @@
         ／
         <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/index_all.html">全</a>
         ●
-        <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/person{[ person_id ]}.html#sakuhin_list_2">作家作品別リスト</a>
+        <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/person{[ person_id ]}.html#sakuhin_list_2">作家別作品リスト</a>
       </span>
       <span class="pr-3">
         ●
@@ -104,7 +104,7 @@
           <td class="bg-white border-double border-2 border-gray-800 text-right">{[ work.row_number ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.title ]}({[ work.id ]})<br>{[ work.subtitle ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.kana_type_name ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.translator_text ]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.non_author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.inputer_text ]}<br>{[ work.proofreader_text ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.work_status_name ]}<br>{[ work.started_on ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.teihon_title ]}<br>{[ work.teihon_publisher ]}</td>

@@ -10,12 +10,12 @@ pagination: []{
 }
 prev_page: scalar?
 works: []{
-  author_id: scalar
-  author_name: scalar
-  base_author_name: scalar
+  author_names: []scalar
+  base_author_names: []scalar
   id: scalar
   inputer_text: scalar
   kana_type_name: scalar
+  non_author_names: []scalar
   proofreader_text: scalar
   row_number: scalar
   started_on: scalar
@@ -24,6 +24,5 @@ works: []{
   teihon_publisher: scalar
   teihon_title: scalar
   title: scalar
-  translator_text: scalar
   work_status_name: scalar
 }

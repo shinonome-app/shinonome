@@ -70,37 +70,29 @@
           <span class="text-2xl">{[ full_name ]}</span>{[-#each other_base_people as other_person]}
           　<span class="text-2xl">→<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/person{[ other_person.id ]}.html">{[ other_person.name ]}</a></span>{[/each]}
         </td>
-      </tr>
+      </tr>{[-#if full_name_kana]}
       <tr>
         <th class="text-left text-red-800 w-1/6">作家名読み：</th>
         <td>{[ full_name_kana ]}</td>
-      </tr>
+      </tr>{[/if]}{[-#if name_en]}
       <tr>
         <th class="text-left text-red-800 w-1/6">ローマ字表記：</th>
         <td>{[ name_en ]}</td>
-      </tr>
+      </tr>{[/if]}{[-#if born_on]}
       <tr>
         <th class="text-left text-red-800 w-1/6">生年：</th>
         <td>{[ born_on ]}</td>
-      </tr>
+      </tr>{[/if]}{[-#if died_on]}
       <tr>
         <th class="text-left text-red-800 w-1/6">没年：</th>
         <td>{[ died_on ]}</td>
-      </tr>
+      </tr>{[/if]}{[-#if description]}
       <tr>
         <th class="text-left text-red-800 w-1/6">人物について：</th>
         <td class="[&_img]:inline [&_img]:align-middle [&_a]:text-blue-600 [&_a]:underline [&_a]:hover:text-gray-900">
           {[!unsecure description ]}
-          <!--
-              <div class="flex flex-row">
-                <a href="http://ja.wikipedia.org/" target="_blank">
-                  <img align="middle" src="/images/wikipedia-logo.svg" width="48" height="48" border="0" alt="wikipediaアイコン">
-                </a>
-                「<a class="underline text-blue-700" href="http://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%B3%E3%83%88%E3%83%B3%E3%83%BB%E3%83%81%E3%82%A7%E3%83%BC%E3%83%9B%E3%83%95" target="_blank">アントン・チェーホフ</a>」
-              </div>
-              -->
         </td>
-      </tr>
+      </tr>{[/if]}
     </table>{[-#if copyright_flag]}
     <div class="bg-white my-2 py-1">
       <span class="text-red-500 font-bold">＊著作権存続＊</span>
@@ -161,12 +153,16 @@
     <table summary="関連サイト">{[-#each sites as site]}
       <tr>
         <th class="text-left text-red-800 w-1/6">サイト名：</th>
-        <td>{[ site.name ]}</td>
+        <td><a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="{[ site.url ]}">{[ site.name ]}</a></td>
       </tr>
       <tr>
         <th class="text-left text-red-800 w-1/6">URL：</th>
-        <td><a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="{[ site.url ]}">{[ site.url ]}</a></td>
-      </tr>{[/each]}
+        <td>{[ site.url ]}</td>
+      </tr>{[-#if site.note]}
+      <tr>
+        <th class="text-left text-red-800 w-1/6 align-top">備考：</th>
+        <td>{[!unsecure site.note ]}</td>
+      </tr>{[/if]}{[/each]}
     </table>
   </div>
 

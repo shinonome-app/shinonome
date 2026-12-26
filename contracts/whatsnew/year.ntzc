@@ -1,15 +1,17 @@
 bgcolor: scalar
 entries: []{
-  author_text: scalar
+  author_names: []scalar
   card_person_dir: scalar
-  inputer_text: scalar
-  proofreader_text: scalar
+  inputer_names: []scalar
+  non_author_names: []scalar
+  proofreader_names: []scalar
   started_on: scalar
   subtitle: scalar?
   title: scalar
-  translator_text: scalar
   work_id: scalar
 }
+has_next: bool
+has_prev: bool
 next_page: scalar?
 page_title: scalar
 pagination: []{
@@ -17,7 +19,6 @@ pagination: []{
   is_gap: bool
   page: scalar?
 }
-pagination_nav_html: scalar
 prev_page: scalar?
 today: scalar
 year: scalar

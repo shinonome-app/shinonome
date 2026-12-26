@@ -17,6 +17,7 @@ page_title: scalar
 person_id: scalar
 sites: []{
   name: scalar
+  note: scalar
   url: scalar
 }
 unpublished_works: []{

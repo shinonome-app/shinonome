@@ -72,11 +72,11 @@
       <table class="border-double border-2 border-gray-800 w-full">
         <tr class="w-770 border-double border-2 border-gray-800">
           <th class="w-100 font-normal bg-yellow-100 border-double border-2 border-gray-800">No.</th>
-          <th class="w-220 font-normal bg-yellow-100 border-double border-2 border-gray-800">作品名<br>副題 </th>
+          <th class="w-220 font-normal bg-yellow-100 border-double border-2 border-gray-800">作品名(作品ID)<br>副題 </th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">文字遣い種別 </th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">著者名<br>(人物ID)</th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">著者基本名<br>(人物ID)</th>
-          <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">翻訳者名等 </th>
+          <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">翻訳者名等<br>(人物ID)</th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">入力者名<br>校正者名</th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">状態<br>状態の開始日</th>
           <th class="w-110 font-normal bg-yellow-100 border-double border-2 border-gray-800">底本名<br>出版社名</th>
@@ -90,9 +90,9 @@
             {[ work.subtitle ]}
           </td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.kana_type_name ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.author_name ]}({[ work.author_id ]})</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.base_author_name ]}</td>
-          <td class="bg-white border-double border-2 border-gray-800">{[ work.translator_text ]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.base_author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
+          <td class="bg-white border-double border-2 border-gray-800">{[-#each work.non_author_names as name]}<div>{[ name ]}</div>{[/each]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.inputer_text ]}<br>{[ work.proofreader_text ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.work_status_name ]}<br>{[ work.started_on ]}</td>
           <td class="bg-white border-double border-2 border-gray-800">{[ work.teihon_title ]}<br>{[ work.teihon_publisher ]}</td>

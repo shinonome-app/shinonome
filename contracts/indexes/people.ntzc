@@ -1,4 +1,9 @@
 bgcolor: scalar
+column_nav: []{
+  column: scalar
+  display: scalar
+  is_current: bool
+}
 display_char: scalar
 kana_all: []{
   char: scalar
@@ -8,6 +13,10 @@ page_title: scalar
 sections: []{
   kana_char: scalar
   people: []{
+    base_people: []{
+      id: scalar
+      name: scalar
+    }
     copyright_flag: bool
     name: scalar
     person_path: scalar

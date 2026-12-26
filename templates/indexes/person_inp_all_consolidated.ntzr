@@ -61,7 +61,7 @@
 
   <div class="px-12 py-5">
     <ol class="list-decimal">{[-#each section.people as person]}
-      <li><a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="list_inp{[ person.id ]}_1.html">{[ person.name ]}</a>　(作業中：{[ person.unpublished_count ]})　　{[-#if person.copyright_flag]}<strong>＊著作権存続＊</strong>　{[/if]}</li>{[/each]}
+      <li><a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="person{[ person.id ]}.html#sakuhin_list_2">{[ person.name ]}</a>　(作業中：{[ person.unpublished_count ]})　　{[-#if person.copyright_flag]}<strong>＊著作権存続＊</strong>　{[/if]}{[-#if person.base_people]}({[-#each person.base_people as base]}→<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="person{[ base.id ]}.html">{[ base.name ]}</a>{[/each]}){[/if]}</li>{[/each]}
     </ol>
   </div>
 

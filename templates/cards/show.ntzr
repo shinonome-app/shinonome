@@ -4,6 +4,12 @@
     <title>{[ page_title ]}</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta property="og:type" content="book">
+    <meta property="og:url" content="{[ og_url ]}">
+    <meta property="og:image" content="{[ og_image ]}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:title" content="{[ og_title ]}">
+    <meta name="twitter:card" content="summary">
     <link rel="stylesheet" href="/assets/tailwind.css" />
 <link rel="stylesheet" href="/assets/inter-font.css" />
   </head>
@@ -107,9 +113,9 @@
 
   <div class="text-right py-4">
     ［
-    <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="#download">ファイルのダウンロード</a>{[-#if xhtml_url]}
+    <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="#download">ファイルのダウンロード</a>{[-#each read_links as link]}
     ｜
-    <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="{[ xhtml_url ]}">いますぐXHTML版で読む</a>{[/if]}
+    <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="{[ link.url ]}">いますぐ{[ link.label ]}版で読む</a>{[/each]}
     ］
   </div>
 
@@ -120,32 +126,24 @@
       <tr>
         <th class="text-left text-red-800 w-1/6 align-top">分類：</th>
         <td>{[ bibclasses_text ]}</td>
+      </tr>{[/if]}{[-#if first_appearance]}
+      <tr>
+        <th class="text-left text-red-800 align-top">初出：</th>
+        <td>
+          {[!unsecure first_appearance ]}
+        </td>
       </tr>{[/if]}{[-#if description]}
       <tr>
         <th class="text-left text-red-800 align-top break-keep">作品について：</th>
         <td class="[&_img]:inline [&_img]:align-middle [&_a]:text-blue-600 [&_a]:underline [&_a]:hover:text-gray-900">
           {[!unsecure description ]}
         </td>
-      </tr>{[/if]}{[-#if first_appearance]}
-      <tr>
-        <th class="text-left text-red-800 align-top">初出：</th>
-        <td>
-          {[!unsecure first_appearance ]}
-          <!-- TODO: データを分割
-               <div class="flex flex-row">
-                 <a href="http://ja.wikipedia.org/" target="_blank">
-                   <img align="middle" src="./images/wikipedia_logo_rounded.png" width="110" height="32" border="0" alt="wikipediaアイコン">
-                 </a>
-                 「<a class="underline text-blue-700" href="http://ja.wikipedia.org/wiki/%e3%81%8b%e3%82%82%e3%82%81_%28%e3%83%81%e3%82%a7%e3%83%bc%e3%83%9b%e3%83%95%29" target="_blank">かもめ</a>」
-               </div>
-               -->
-        </td>
       </tr>{[/if]}
 
       <tr>
         <th class="text-left text-red-800 align-top break-keep">文字遣い種別：</th>
         <td>{[ kana_type ]}</td>
-      </tr>
+      </tr>{[-#if has_note]}
       <tr>
         <th class="text-left text-red-800 align-top">備考：</th>
         <td>
@@ -188,7 +186,7 @@ var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'http
 </script>
 
         </td>
-      </tr>
+      </tr>{[/if]}
     </table>
   </div>
 
@@ -201,25 +199,17 @@ var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'http
       <tr>
         <th class="text-left text-red-800 w-1/6 align-top">作家名：</th>
         <td><a class="underline text-blue-700" href="/index_pages/person{[ wp.person_id ]}.html">{[ wp.name ]}</a></td>
-      </tr>
-      <tr><th class="text-left text-red-800 w-1/6 align-top">作家名読み：</th><td>{[ wp.name_kana ]}</td></tr>
-      <tr><th class="text-left text-red-800 w-1/6 align-top">ローマ字表記：</th><td>{[ wp.name_en ]}</td></tr>
-      <tr><th class="text-left text-red-800 w-1/6 align-top">生年：</th><td>{[ wp.born_on ]}</td></tr>
-      <tr><th class="text-left text-red-800 w-1/6 align-top">没年：</th><td>{[ wp.died_on ]}</td></tr>
+      </tr>{[-#if wp.name_kana]}
+      <tr><th class="text-left text-red-800 w-1/6 align-top">作家名読み：</th><td>{[ wp.name_kana ]}</td></tr>{[/if]}{[-#if wp.name_en]}
+      <tr><th class="text-left text-red-800 w-1/6 align-top">ローマ字表記：</th><td>{[ wp.name_en ]}</td></tr>{[/if]}{[-#if wp.born_on]}
+      <tr><th class="text-left text-red-800 w-1/6 align-top">生年：</th><td>{[ wp.born_on ]}</td></tr>{[/if]}{[-#if wp.died_on]}
+      <tr><th class="text-left text-red-800 w-1/6 align-top">没年：</th><td>{[ wp.died_on ]}</td></tr>{[/if]}{[-#if wp.description]}
       <tr>
         <th class="text-left text-red-800 w-1/6 align-top">人物について：</th>
         <td class="[&_img]:inline [&_img]:align-middle">
           {[!unsecure wp.description ]}
-          <!-- TODO: データを分割
-               <div class="flex flex-row">
-                 <a href="http://ja.wikipedia.org/" target="_blank">
-                   <img align="middle" src="/images/wikipedia-logo.svg" width="64" height="64" border="0" alt="wikipediaアイコン">
-                 </a>
-                 「<a class="underline text-blue-700" href="http://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%B3%E3%83%88%E3%83%B3%E3%83%BB%E3%83%81%E3%82%A7%E3%83%BC%E3%83%9B%E3%83%95" target="_blank">アントン・チェーホフ</a>」
-               </div>
-               -->
         </td>
-      </tr>
+      </tr>{[/if]}
     </table>{[/each]}
   </div>
 
@@ -227,12 +217,13 @@ var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'http
 
   <div class="p-4">{[-#each original_books as book]}{[-#unless book.is_first]}
     <hr class="border-gray-400 my-2">{[/unless]}
-    <table summary="底本データ" class="w-full">
-      <tr><th class="text-left text-red-800 w-1/6">{[ book.booktype ]}：</th><td>{[ book.title ]}</td></tr>
-      <tr><th class="text-left text-red-800">出版社：</th><td>{[ book.publisher ]}</td></tr>
-      <tr><th class="text-left text-red-800">初版発行日：</th><td>{[ book.first_pubdate ]}</td></tr>{[-#if book.input_edition]}
+    <table summary="底本データ" class="w-full">{[-#if book.title]}
+      <tr><th class="text-left text-red-800 w-1/6">{[ book.booktype ]}：</th><td>{[ book.title ]}</td></tr>{[/if]}{[-#if book.publisher]}
+      <tr><th class="text-left text-red-800">出版社：</th><td>{[ book.publisher ]}</td></tr>{[/if]}{[-#if book.first_pubdate]}
+      <tr><th class="text-left text-red-800">初版発行日：</th><td>{[ book.first_pubdate ]}</td></tr>{[/if]}{[-#if book.input_edition]}
       <tr><th class="text-left text-red-800">入力に使用：</th><td>{[ book.input_edition ]}</td></tr>{[/if]}{[-#if book.proof_edition]}
-      <tr><th class="text-left text-red-800">校正に使用：</th><td>{[ book.proof_edition ]}</td></tr>{[/if]}
+      <tr><th class="text-left text-red-800">校正に使用：</th><td>{[ book.proof_edition ]}</td></tr>{[/if]}{[-#if book.note]}
+      <tr><th class="text-left text-red-800 align-top">備考：</th><td>{[!unsecure book.note ]}</td></tr>{[/if]}
     </table>{[/each]}
   </div>
 
@@ -320,7 +311,11 @@ var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'http
       <tr>
         <th class="text-left text-red-800 w-1/6">URL：</th>
         <td><a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="{[ site.url ]}">{[ site.url ]}</a></td>
-      </tr>{[/each]}
+      </tr>{[-#if site.note]}
+      <tr>
+        <th class="text-left text-red-800 w-1/6 align-top">備考：</th>
+        <td>{[!unsecure site.note ]}</td>
+      </tr>{[/if]}{[/each]}
     </table>
   </div>
 

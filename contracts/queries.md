@@ -12,7 +12,7 @@ JSONL 利用 (`generator/builder/`) のペアが直接対応する。
 
 | Rails view 側のクエリ意図 | Rust JSONL ソース | Rust 生成側 (`commands/export/`) | Rust 利用側 (`generator/builder/`) |
 |---|---|---|---|
-| 図書カード (work_id × person_id で 1 件) | `cards.jsonl` の 1 レコード | `cards.rs` | `card.rs` |
+| 図書カード (作品ごとに 1 件。最初の著者の下に置く) | `cards.jsonl` の 1 レコード | `cards.rs` | `card.rs` |
 | top の最新公開作品リスト + 公開日 | `top.json` の `new_works`、`new_works_published_on` | `top.rs` | `top.rs` |
 | top の公開作品総数 / 著作権あり・なしカウント | `top.json` の `works_count`、`works_copyright_count`、`works_noncopyright_count` | `top.rs` | `top.rs` |
 | whatsnew 年別 (公開日降順) | `whatsnew.jsonl` の `entries` (年・ページ単位) | `whatsnew.rs` | `whatsnew.rs` |
@@ -42,8 +42,9 @@ JSONL 利用 (`generator/builder/`) のペアが直接対応する。
 
 ## 同期維持のための運用メモ
 
-- Rails の view が呼ぶ AR のソート順 (`(:sortkey, :subtitle_kana, :id)` 等) は、
-  Rust 側の `commands/export/*.rs` の SQL `ORDER BY` 句と一致している必要がある。
+- Rails の view が呼ぶ AR のソート順 (`Work.in_reading_order`、`Person.in_reading_order` 等) は、
+  Rust 側の `queries/export/*.sql` の `ORDER BY` 句と一致している必要がある。
+  規則は `docs/sql.md` の「並び順」にある。
   どちらかを変える PR ではもう片方も同時に変える。
 - カナ先頭判定の正規表現 `^[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]` は
   Rails 側 (`PersonQueries::KANA_FIRSTCHAR_REGEX`、`Work` の scope) と
