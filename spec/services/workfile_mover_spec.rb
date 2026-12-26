@@ -68,6 +68,28 @@ RSpec.describe WorkfileMover do
     end
   end
 
+  context 'filename が空の、昔に登録されたファイル' do
+    before { workfile.update_columns(filename: nil) } # rubocop:disable Rails/SkipsModelValidations
+
+    it '前提: 置いてある名前は、ファイル ID の入らない、現行サイトの名前' do
+      expect(workfile.filename_to_download).to eq("#{work.id}_ruby.zip")
+    end
+
+    it '現行サイトの名前で、筆頭著者のディレクトリにあれば、何もしない' do
+      place_file(path_under(first_author, workfile.filename_to_download))
+
+      expect(statuses).to eq([:in_place])
+    end
+
+    it '現行サイトの名前で、ほかの著者のディレクトリにあれば、筆頭著者のディレクトリへ移す' do
+      place_file(path_under(other_author, workfile.filename_to_download))
+
+      expect(statuses).to eq([:moved])
+      expect(path_under(first_author, workfile.filename_to_download)).to exist
+      expect(path_under(other_author, workfile.filename_to_download)).not_to exist
+    end
+  end
+
   it '筆頭著者のディレクトリにあれば、何もしない' do
     place_file(path_under(first_author))
 

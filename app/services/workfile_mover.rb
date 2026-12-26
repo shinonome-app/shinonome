@@ -63,8 +63,7 @@ class WorkfileMover
   end
 
   def move(workfile, first_author_id, other_author_ids)
-    # Workfile::Filesystem#path と同じ名前。DB の制約 (workfiles_filename_format) で、ディレクトリの区切りは含まない
-    filename = workfile.filename.presence || workfile.generate_filename
+    filename = stored_name(workfile)
     target = path_for(first_author_id, filename)
     sources = other_author_ids.map { |person_id| path_for(person_id, filename) }.select(&:file?)
 
@@ -80,6 +79,13 @@ class WorkfileMover
     when 1 then move_file(workfile, sources.first, target)
     else result(workfile, :ambiguous, to: target, note: "候補: #{sources.join(', ')}")
     end
+  end
+
+  # 置いてあるファイルの名前。DB の制約 (workfiles_filename_format) で、ディレクトリの区切りは含まない。
+  # 昔に登録されたファイルは filename が空で、現行サイトの名前 (249.ebk、802_txt.zip など) で置いてある。
+  # その名前は Workfile#filename_to_download が決める (公開サイトのリンクと同じ名前)。
+  def stored_name(workfile)
+    workfile.filename.presence || workfile.filename_to_download || workfile.generate_filename
   end
 
   def move_file(workfile, source, target)
