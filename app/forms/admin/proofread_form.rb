@@ -172,8 +172,8 @@ module Admin
       original_book2 = OriginalBook.find_by(work_id:, booktype_id: 2)
       if original_book2 # rubocop:disable Style/GuardClause
         self.original_book_title2 = original_book2.title
-        self.publisher = original_book2.publisher
-        self.first_pubdate = original_book2.first_pubdate
+        self.publisher2 = original_book2.publisher
+        self.first_pubdate2 = original_book2.first_pubdate
       end
     end
   end
