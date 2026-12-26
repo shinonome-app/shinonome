@@ -66,12 +66,14 @@ class Kana
     first && KANA_VARIANTS.find { |_, variants| variants.include?(first) }&.first
   end
 
-  # sortkey に当てる条件。char のページ (「その他」、空なら、かな以外) に載るものを選ぶ。
-  # [SQL の比較演算子, 正規表現] を返す。ページのない文字は、これまでどおり、その文字で始まるもの
-  def self.sortkey_condition(char)
-    return ['!~', ANY_KANA_PATTERN] if char.blank? || char == 'その他'
+  # char のページに載る sortkey を選ぶ、正規表現と向き。[pattern, matches] を返す:
+  # matches が true なら pattern に一致するもの、false なら一致しないもの (「その他」と空 = かな以外)。
+  # SQL では "(sortkey ~ ?) = ?" に、この順で渡す (値は 2 つともプレースホルダで渡し、SQL に埋め込まない)。
+  # ページのない文字は、その文字で始まるもの。komadome-rs の sortkey_filter (export/db_helpers.rs) と同じ。
+  def self.sortkey_filter(char)
+    return [ANY_KANA_PATTERN, false] if char.blank? || char == 'その他'
 
-    ['~', sortkey_pattern(char) || "^#{char}"]
+    [sortkey_pattern(char) || "^#{Regexp.escape(char)}", true]
   end
 
   # 読み (sortkey) の載るページ。先頭の 1 文字だけを渡してもよい

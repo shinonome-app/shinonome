@@ -73,11 +73,15 @@ RSpec.describe Kana do
       end
     end
 
-    it '.sortkey_condition は、かなのページなら一致、「その他」と空なら不一致の条件' do
-      expect(Kana.sortkey_condition('は')).to eq ['~', '^[“「『]*[はばぱハバパ]']
-      expect(Kana.sortkey_condition('その他')).to eq ['!~', Kana::ANY_KANA_PATTERN]
-      expect(Kana.sortkey_condition(nil)).to eq ['!~', Kana::ANY_KANA_PATTERN]
-      expect(Kana.sortkey_condition('A')).to eq ['~', '^A']
+    it '.sortkey_filter は、かなのページなら一致するもの、「その他」と空なら一致しないもの' do
+      expect(Kana.sortkey_filter('は')).to eq ['^[“「『]*[はばぱハバパ]', true]
+      expect(Kana.sortkey_filter('その他')).to eq [Kana::ANY_KANA_PATTERN, false]
+      expect(Kana.sortkey_filter(nil)).to eq [Kana::ANY_KANA_PATTERN, false]
+    end
+
+    it '.sortkey_filter は、ページのない文字なら、その文字で始まるもの (正規表現の記号は文字として扱う)' do
+      expect(Kana.sortkey_filter('A')).to eq ['^A', true]
+      expect(Kana.sortkey_filter('.')).to eq ['^\\.', true]
     end
   end
 

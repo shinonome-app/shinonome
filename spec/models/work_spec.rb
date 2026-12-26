@@ -305,6 +305,19 @@ RSpec.describe Work do
       expect(Work.with_title_firstchar(nil)).to contain_exactly(not_kana)
     end
 
+    it 'sortkey のない作品は、どのページにも載らない' do
+      without_sortkey = create(:work)
+      without_sortkey.update_columns(sortkey: nil) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(Work.with_title_firstchar('その他')).not_to include(without_sortkey)
+      expect(Work.with_title_firstchar('は')).not_to include(without_sortkey)
+    end
+
+    it 'ページのない文字は、その文字で始まる読み。正規表現としては扱わない' do
+      expect(Work.with_title_firstchar('1')).to contain_exactly(not_kana)
+      expect(Work.with_title_firstchar('.')).to be_empty
+    end
+
     it 'どの作品も、かなのページか「その他」のどれか 1 つにだけ載る' do
       pages = Kana::KANA_VARIANTS.keys.map { |char| Work.with_title_firstchar(char).pluck(:id) } +
               [Work.with_title_firstchar('その他').pluck(:id)]

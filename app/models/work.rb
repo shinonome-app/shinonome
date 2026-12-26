@@ -70,13 +70,11 @@ class Work < ApplicationRecord
   }
 
   scope :with_creator_firstchar, lambda { |char|
-    operator, pattern = Kana.sortkey_condition(char)
-    joins(:people).where("people.sortkey #{operator} ?", pattern)
+    joins(:people).where('(people.sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   scope :with_title_firstchar, lambda { |char|
-    operator, pattern = Kana.sortkey_condition(char)
-    where("sortkey #{operator} ?", pattern)
+    where('(sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   scope :published, ->(date = Time.zone.today) { where('work_status_id = 1 AND started_on <= ?', date) }

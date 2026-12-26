@@ -73,8 +73,7 @@ class Worker < ApplicationRecord
   }
 
   scope :with_name_firstchar, lambda { |char|
-    operator, pattern = Kana.sortkey_condition(char)
-    where("sortkey #{operator} ?", pattern)
+    where('(sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   before_validation :set_sortkey
