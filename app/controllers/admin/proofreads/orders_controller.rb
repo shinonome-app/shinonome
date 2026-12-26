@@ -5,6 +5,7 @@ module Admin
     # 校正受付発注
     class OrdersController < ApplicationController
       before_action :set_proofread
+      before_action :reject_ordered
 
       def new
         @order_form = ::Admin::Proofreads::OrderForm.new
@@ -20,6 +21,9 @@ module Admin
         @order_form.send!
 
         redirect_to admin_proofreads_path, success: '送信しました.'
+      rescue ::Admin::Proofreads::OrderForm::AlreadyOrderedError
+        # 画面を開いた後で、別のリクエストが先に送付していた
+        reject_ordered_response
       end
 
       private
@@ -29,6 +33,15 @@ module Admin
         @worker = @proofread.worker
         @worker_secret = @worker.worker_secret
         @work = @proofread.work
+      end
+
+      # 発注済みの校正受付には、もう一度送らない
+      def reject_ordered
+        reject_ordered_response if @proofread.ordered?
+      end
+
+      def reject_ordered_response
+        redirect_to admin_proofread_path(@proofread), alert: 'すでに送付済みのため、送付できません。'
       end
 
       def order_params

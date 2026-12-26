@@ -33,6 +33,18 @@ RSpec.describe Admin::Proofreads::OrdersController do
     end
   end
 
+  describe 'GET #new（すでに送付済みの場合）' do
+    before { proofread.ordered! }
+
+    it '送付内容の確認画面に戻す' do
+      get orders_new_admin_proofread_path(proofread.id)
+
+      expect(response).to redirect_to(admin_proofread_path(proofread))
+      follow_redirect!
+      expect(response.body).to include('すでに送付済みのため、送付できません。')
+    end
+  end
+
   describe 'POST /admin/proofreads/orders' do
     let(:valid_params) do
       {
@@ -64,6 +76,19 @@ RSpec.describe Admin::Proofreads::OrdersController do
 
         expect(ActionMailer::Base.deliveries.size).to eq(1)
         expect(ActionMailer::Base.deliveries.last.cc).to be_nil
+      end
+    end
+
+    context '同じ送付を 2 回送った場合' do
+      it 'メールは 1 通だけ送り、2 回目は確認画面に戻す' do
+        perform_enqueued_jobs do
+          2.times { post orders_admin_proofread_path(proofread.id), params: valid_params }
+        end
+
+        expect(ActionMailer::Base.deliveries.size).to eq(1)
+        expect(response).to redirect_to(admin_proofread_path(proofread))
+        follow_redirect!
+        expect(response.body).to include('すでに送付済みのため、送付できません。')
       end
     end
 

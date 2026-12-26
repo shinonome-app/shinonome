@@ -62,6 +62,19 @@ RSpec.describe Admin::Proofreads::OrderForm do
       expect(ActionMailer::Base.deliveries.count).to eq(1)
     end
 
+    it 'does not send again when the proofread is already ordered' do
+      Admin::Proofreads::OrderForm.new(params, proofread: proofread).send!
+      # 別のリクエストが、発注前に読み込んだ古いレコードを持っている場合
+      stale_proofread = Proofread.find(proofread.id).tap { |record| record.order_status = :non_ordered }
+      form = Admin::Proofreads::OrderForm.new(params, proofread: stale_proofread)
+
+      perform_enqueued_jobs do
+        expect { form.send! }.to raise_error(Admin::Proofreads::OrderForm::AlreadyOrderedError)
+      end
+
+      expect(ActionMailer::Base.deliveries.count).to eq(0)
+    end
+
     it 'raises an error if a transaction fails' do
       allow(proofread).to receive(:ordered!).and_raise(ActiveRecord::RecordInvalid)
       form = Admin::Proofreads::OrderForm.new(params, proofread: proofread)
