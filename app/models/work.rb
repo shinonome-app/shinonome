@@ -70,19 +70,11 @@ class Work < ApplicationRecord
   }
 
   scope :with_creator_firstchar, lambda { |char|
-    if char.blank? || char == 'その他'
-      joins(:people).where('people.sortkey !~ ?', '^[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]')
-    else
-      joins(:people).where('people.sortkey ~ ?', "^#{char}")
-    end
+    joins(:people).where('(people.sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   scope :with_title_firstchar, lambda { |char|
-    if char.blank? || char == 'その他'
-      where('sortkey !~ ?', '^[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]')
-    else
-      where('sortkey ~ ?', "^#{char}")
-    end
+    where('(sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   scope :published, ->(date = Time.zone.today) { where('work_status_id = 1 AND started_on <= ?', date) }

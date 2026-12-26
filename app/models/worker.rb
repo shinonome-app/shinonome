@@ -73,11 +73,7 @@ class Worker < ApplicationRecord
   }
 
   scope :with_name_firstchar, lambda { |char|
-    if char.blank? || char == 'その他'
-      where('sortkey !~ ?', '^[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]')
-    else
-      where('sortkey ~ ?', "^#{char}")
-    end
+    where('(sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   before_validation :set_sortkey

@@ -70,11 +70,7 @@ class Person < ApplicationRecord
   validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
 
   scope :with_name_firstchar, lambda { |char|
-    if char.blank? || char == 'その他'
-      where('people.sortkey !~ ?', '^[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]')
-    else
-      where('people.sortkey ~ ?', "^#{char}")
-    end
+    where('(people.sortkey ~ ?) = ?', *Kana.sortkey_filter(char))
   }
 
   # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:

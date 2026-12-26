@@ -38,12 +38,9 @@ module NatsuzoraContext
 
     private
 
+    # 人物の読みが載る、作家リストのページと節 (現行サイトの規則。Kana.of_sortkey)
     def compute_kana_fragment
-      first_char = @person.sortkey&.first
-      return [:zz, 0] if first_char.blank?
-
-      kana = Kana.from_kana(first_char)
-      kana.to_symbol_and_index
+      Kana.from_kana(@person.sortkey).to_symbol_and_index
     end
 
     def build_works(works_scope)

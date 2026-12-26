@@ -158,11 +158,11 @@
       <tr>
         <th class="text-left text-red-800 w-1/6">URL：</th>
         <td>{[ site.url ]}</td>
-      </tr>{[-#if site.note]}
+      </tr>
       <tr>
         <th class="text-left text-red-800 w-1/6 align-top">備考：</th>
         <td>{[!unsecure site.note ]}</td>
-      </tr>{[/if]}{[/each]}
+      </tr>{[/each]}
     </table>
   </div>
 
