@@ -2,11 +2,12 @@
 
 # 校正発注メール送信
 class ProofreadOrderSender
+  # その場で送る。送れなかったときは MailDeliverer::DeliveryError を出す
   def send(proofread:, mail_memo:, cc: false)
     @proofread = proofread
     @mail_memo = mail_memo
 
-    AdminMailer.order_proofread(@proofread, @mail_memo, cc:).deliver_later
+    MailDeliverer.new.deliver(AdminMailer.order_proofread(@proofread, @mail_memo, cc:))
 
     Result.new(sent: true, proofread: @proofread, mail_memo: @mail_memo)
   end

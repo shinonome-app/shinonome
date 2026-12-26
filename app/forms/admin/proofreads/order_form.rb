@@ -28,6 +28,7 @@ module Admin
 
       # 発注済みにして、発注メールを送る。
       # すでに発注済みなら、何もせず AlreadyOrderedError を出す（二重送信を防ぐ）。
+      # メールを送れなかったら、発注前の状態に戻して MailDeliverer::DeliveryError を出す。
       def send!
         Proofread.transaction do
           # 同時に届いたリクエストが両方とも送らないよう、行をロックして最新の状態を見る
@@ -37,9 +38,10 @@ module Admin
           work = proofread.work
           work.work_status_id = 9
           work.save!
-        end
 
-        ProofreadOrderSender.new.send(proofread:, mail_memo:, cc: cc_reception?)
+          # トランザクションの中で送る。送れなければ、ここまでの更新は取り消される
+          ProofreadOrderSender.new.send(proofread:, mail_memo:, cc: cc_reception?)
+        end
       end
 
       # 発注メールを送れるか。送れないときは errors に理由を入れる

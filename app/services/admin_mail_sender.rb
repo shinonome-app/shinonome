@@ -6,12 +6,17 @@ class AdminMailSender
     admin_mail_secret = AdminMailSecret.new(admin_mail_params)
     fill_email(admin_mail_secret) if admin_mail_secret.email.blank?
 
-    if admin_mail_secret.save
-      AdminMailer.send_to_worker(admin_mail_secret).deliver_later
-      Result.new(sent: true, admin_mail_secret:)
-    else
-      Result.new(sent: false, admin_mail_secret:)
+    # 送信の記録（AdminMailSecret）と送信を 1 つにまとめる。送れなかったときは、記録も残さない
+    sent = AdminMailSecret.transaction do
+      next false unless admin_mail_secret.save
+
+      MailDeliverer.new.deliver(AdminMailer.send_to_worker(admin_mail_secret))
+      true
     end
+    Result.new(sent:, admin_mail_secret:)
+  rescue MailDeliverer::DeliveryError
+    admin_mail_secret.errors.add(:base, 'メールサーバへの送信に失敗しました。時間をおいて、もう一度送信してください。')
+    Result.new(sent: false, admin_mail_secret:)
   end
 
   def fill_email(admin_mail_secret)

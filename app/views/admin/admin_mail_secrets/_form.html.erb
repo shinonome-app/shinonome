@@ -1,5 +1,8 @@
 <%= form_with(model: admin_mail_secret, url: admin_admin_mail_secrets_previews_path, data: { turbo: false }) do |form| %>
   <% errors = admin_mail_secret.errors %>
+  <% if errors[:base].any? %>
+  <%= tag.div errors[:base].join(', '), class: "mb-2 text-sm text-red-500" %>
+  <% end %>
   <%= render(Admin::SnmTextFieldComponent.new(form:, name: :worker_id, errors:)) %>
   <%= render(Admin::SnmTextFieldComponent.new(form:, name: :subject, errors:)) %>
   <%= render(Admin::SnmTextAreaComponent.new(form:, name: :body, rows: 10, errors:)) %>
