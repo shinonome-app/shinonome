@@ -85,6 +85,21 @@ RSpec.describe NatsuzoraContext::CardBuilder do
       expect(context['airzoshi_url']).to include(work.id.to_s)
     end
 
+    it '底本と親本の備考 (note) を渡す。非公開の備考 (memo) は渡さない' do
+      create(:original_book, work:, booktype_id: 1, note: "1989（平成元）年11月15日34刷改版\n")
+      create(:original_book, work:, booktype_id: 2, note: nil)
+
+      expect(context['original_books'].pluck('note')).to eq(['1989（平成元）年11月15日34刷改版', ''])
+      expect(context.to_s).not_to include('備考original_book')
+    end
+
+    it '関連サイトの備考 (note) を渡す' do
+      site = create(:site, note: '未公開の作品を参照できます。')
+      create(:work_site, work:, site:)
+
+      expect(context['sites']).to eq([{ 'name' => site.name, 'url' => site.url, 'note' => '未公開の作品を参照できます。' }])
+    end
+
     it 'produces valid context for natsuzora rendering' do
       renderer = NatsuzoraRenderer.new
       html = renderer.render('cards/show.ntzr', context)

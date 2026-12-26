@@ -57,6 +57,13 @@ RSpec.describe NatsuzoraContext::PersonBuilder do
       expect(context['sites']).to eq([])
     end
 
+    it '関連サイトの備考 (note) を渡す' do
+      site = create(:site, note: nil)
+      create(:person_site, person:, site:)
+
+      expect(context['sites']).to eq([{ 'name' => site.name, 'url' => site.url, 'note' => '' }])
+    end
+
     it 'produces valid context for natsuzora rendering' do
       renderer = NatsuzoraRenderer.new
       html = renderer.render('people/show.ntzr', context)
