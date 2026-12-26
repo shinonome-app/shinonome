@@ -46,18 +46,31 @@ Rails.application.configure do
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = '/up'
 
-  # メール送信方式。MAIL_DELIVERY_METHOD=smtp のときのみ SendGrid 経由で実際に送信する。
+  # メール送信方式。MAIL_DELIVERY_METHOD=smtp のときのみ SMTP で実際に送信する。
   # それ以外（staging等）は tmp/mails にファイルとして保存する（Webからは参照できない）。
+  #
+  # 接続先は環境変数で指定する。
+  #   SMTP_ADDRESS   : SMTP サーバ（必須）
+  #   SMTP_PORT      : ポート（既定 587）。STARTTLS が使えないサーバには送らない
+  #   SMTP_DOMAIN    : HELO で名乗るドメイン
+  #   SMTP_USER_NAME : 指定したときだけ SMTP 認証をする。パスワードは SMTP_PASSWORD（必須）
+  # Google Workspace の SMTP リレーを送信元 IP で認証する場合は、SMTP_USER_NAME を指定しない。
   if ENV['MAIL_DELIVERY_METHOD'] == 'smtp'
-    config.action_mailer.delivery_method = :smtp
-    config.action_mailer.smtp_settings = {
-      address: 'smtp.sendgrid.net',
-      port: 587,
-      authentication: :plain,
-      user_name: 'apikey',
-      password: ENV.fetch('SENDGRID_API_KEY', nil),
-      enable_starttls_auto: true
+    smtp_settings = {
+      address: ENV.fetch('SMTP_ADDRESS'),
+      port: ENV.fetch('SMTP_PORT', 587).to_i,
+      domain: ENV.fetch('SMTP_DOMAIN', nil),
+      enable_starttls: true
     }
+    if ENV['SMTP_USER_NAME'].present?
+      smtp_settings.merge!(
+        authentication: :plain,
+        user_name: ENV.fetch('SMTP_USER_NAME'),
+        password: ENV.fetch('SMTP_PASSWORD')
+      )
+    end
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.smtp_settings = smtp_settings.compact
   else
     config.action_mailer.delivery_method = :file
     config.action_mailer.file_settings = { location: Rails.root.join('tmp/mails') }
