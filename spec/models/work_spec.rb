@@ -162,6 +162,64 @@ RSpec.describe Work do
     end
   end
 
+  describe '#card_sites' do
+    it '作品のサイト (登録順) のあとに、作品の人物のサイトを、重複なく返す' do
+      work = create(:work)
+      author = create(:person)
+      translator = create(:person)
+      create(:work_person, work:, person: author, role_id: 1)
+      create(:work_person, work:, person: translator, role_id: 2)
+      translator_site, second_own, first_own = create_list(:site, 3)
+      create(:work_site, work:, site: first_own)
+      create(:work_site, work:, site: second_own)
+      create(:person_site, person: author, site: first_own)
+      create(:person_site, person: translator, site: translator_site)
+      create(:person_site, person: create(:person), site: create(:site))
+
+      expect(work.card_sites).to eq([first_own, second_own, translator_site])
+    end
+
+    it 'サイトがなければ空' do
+      expect(create(:work, :with_person).card_sites).to eq([])
+    end
+  end
+
+  describe '#html_workfiles' do
+    it 'HTML と XHTML のファイルを、種別、id の順で返す (テキストは含まない)' do
+      work = create(:work, :with_person)
+      xhtml = create(:workfile, :xhtml, work:)
+      html = create(:workfile, work:, filetype: Filetype.find(3), compresstype: Compresstype.find(1))
+      create(:workfile, :zip, work:)
+
+      expect(work.reload.html_workfiles).to eq([html, xhtml])
+      expect(work.html_workfiles.map(&:html_label)).to eq(%w[HTML XHTML])
+    end
+  end
+
+  describe '#first_author' do
+    it '著者のうち、人物 ID が最小の人物を返す (登録の順ではない)' do
+      work = create(:work)
+      older = create(:person)
+      newer = create(:person)
+      translator = create(:person)
+      create(:work_person, work:, person: newer, role_id: 1)
+      create(:work_person, work:, person: older, role_id: 1)
+      create(:work_person, work:, person: translator, role_id: 2)
+
+      expect(older.id).to be < newer.id
+      expect(work.first_author).to eq(older)
+      expect(work.card_person_id).to eq(format('%06d', older.id))
+    end
+
+    it '著者がいなければ nil (翻訳者だけの作品)' do
+      work = create(:work)
+      create(:work_person, work:, person: create(:person), role_id: 2)
+
+      expect(work.first_author).to be_nil
+      expect(work.card_person_id).to be_nil
+    end
+  end
+
   describe '.unpublished' do
     it '入力取り消し(12)も作業中(unpublished)に含む (現行サイトが作業中の一覧に載せている)' do
       work = create(:work, work_status_id: 12)

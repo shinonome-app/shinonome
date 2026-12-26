@@ -48,7 +48,8 @@ module NatsuzoraContext
 
     def build_works(works_scope)
       works_scope.includes(:work_people, work_people: [:person, :role]).map do |work|
-        first_author = work.work_people.find { |wp| wp.role_id == 1 }&.person
+        # Work#first_author と同じ: 著者のうち人物 ID が最小の人物
+        first_author = work.work_people.select { |wp| wp.role_id == 1 }.min_by { |wp| [wp.person_id, wp.id] }&.person
         card_person_id = first_author ? format('%06d', first_author.id) : ''
         role_wp = work.work_people.find { |wp| wp.person_id == @person.id }
 

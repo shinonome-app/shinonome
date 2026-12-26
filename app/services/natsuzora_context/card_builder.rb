@@ -33,12 +33,15 @@ module NatsuzoraContext
         'collection_kana' => @work.collection_kana.to_s,
         'kana_type' => @work.kana_type&.name.to_s,
         'started_on' => @work.started_on.to_s,
+        # 備考のない作品 (NULL か空文字列) は、図書カードに備考の欄を出さない (komadome-rs の has_note と同じ)
+        'has_note' => !@work.note.to_s.empty?,
         'note' => @work.note_without_link_tag.to_s,
         'first_appearance' => @work.first_appearance.to_s,
         'description' => nl2br(@work.description.to_s),
         'has_copyright' => @work.copyright?,
         'card_path' => "/cards/#{format('%06d', first_author_id)}/card#{@work.id}.html",
         'xhtml_url' => xhtml_url,
+        'read_links' => build_read_links(first_author_id, main_site_url),
         'bibclasses_text' => bibclasses_text,
         'booklog_url' => "http://booklog.jp/item/7/#{@work.id}",
         'voyger_url' => "http://aozora.binb.jp/reader/main.html?cid=#{@work.id}",
@@ -103,15 +106,25 @@ module NatsuzoraContext
       end
     end
 
+    # 「いますぐ…版で読む」のリンク。HTML と XHTML のファイルごとに 1 つ (komadome-rs の read_links と同じ)。
+    def build_read_links(first_author_id, main_site_url)
+      @work.html_workfiles.filter_map do |workfile|
+        url = workfile_download_url(workfile, first_author_id, main_site_url)
+        { 'label' => workfile.html_label, 'url' => url } if url
+      end
+    end
+
     def build_original_books
       @work.original_books.each_with_index.map do |ob, i|
+        # 「入力に使用」「校正に使用」は底本 (booktype 1) にだけ出す (komadome-rs と同じ。親本には出さない)
+        teihon = ob.booktype_id == 1
         {
           'is_first' => i == 0,
           'title' => ob.title.to_s,
           'publisher' => ob.publisher.to_s,
           'first_pubdate' => ob.first_pubdate.to_s,
-          'input_edition' => ob.input_edition.to_s,
-          'proof_edition' => ob.proof_edition.to_s,
+          'input_edition' => teihon ? ob.input_edition.to_s : '',
+          'proof_edition' => teihon ? ob.proof_edition.to_s : '',
           'booktype' => ob.booktype&.name.to_s,
           'booktype_id' => ob.booktype_id
         }
@@ -149,7 +162,7 @@ module NatsuzoraContext
     end
 
     def build_sites
-      @work.sites.map do |s|
+      @work.card_sites.map do |s|
         { 'name' => s.name.to_s, 'url' => s.url.to_s }
       end
     end

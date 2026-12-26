@@ -219,6 +219,49 @@ RSpec.describe Workfile do
     end
   end
 
+  describe '#filename_to_download' do
+    let(:work) { create(:work, :with_person) }
+
+    def workfile_without_name(filetype_id:, compresstype_id:)
+      workfile = create(:workfile, work:, filetype: Filetype.find(filetype_id), compresstype: Compresstype.find(compresstype_id))
+      workfile.update_columns(filename: nil) # rubocop:disable Rails/SkipsModelValidations
+      workfile
+    end
+
+    it '登録された名前があれば、そのまま返す' do
+      workfile = create(:workfile, :zip, work:)
+      expect(workfile.filename_to_download).to eq(workfile.filename)
+    end
+
+    it '名前のないルビありテキストは <作品>_ruby.<圧縮> (圧縮なしなら .txt)' do
+      expect(workfile_without_name(filetype_id: 1, compresstype_id: 2).filename_to_download).to eq("#{work.id}_ruby.zip")
+      expect(workfile_without_name(filetype_id: 1, compresstype_id: 1).filename_to_download).to eq("#{work.id}_ruby.txt")
+    end
+
+    it '名前のないそれ以外のファイルは <作品>_<種別>.<圧縮> (圧縮なしなら <作品>.<種別>)' do
+      expect(workfile_without_name(filetype_id: 2, compresstype_id: 2).filename_to_download).to eq("#{work.id}_txt.zip")
+      expect(workfile_without_name(filetype_id: 3, compresstype_id: 1).filename_to_download).to eq("#{work.id}.html")
+      expect(workfile_without_name(filetype_id: 4, compresstype_id: 1).filename_to_download).to eq("#{work.id}.ebk")
+    end
+
+    it '空文字列の名前も、名前がないものとして扱う' do
+      workfile = workfile_without_name(filetype_id: 4, compresstype_id: 1)
+      workfile.update_columns(filename: '') # rubocop:disable Rails/SkipsModelValidations
+      expect(workfile.filename_to_download).to eq("#{work.id}.ebk")
+    end
+  end
+
+  describe '#download_url (名前の登録されていないファイル)' do
+    it '現行サイトと同じ名前を補った URL を返す' do
+      work = create(:work, :with_person)
+      workfile = create(:workfile, work:, filetype: Filetype.find(1), compresstype: Compresstype.find(2))
+      workfile.update_columns(filename: nil) # rubocop:disable Rails/SkipsModelValidations
+
+      allow(Rails.application.config.x).to receive(:main_site_url).and_return('https://example.com')
+      expect(workfile.download_url).to eq("https://example.com/cards/#{work.card_person_id}/files/#{work.id}_ruby.zip")
+    end
+  end
+
   describe '#calc_ext' do
     let(:work) { create(:work, :with_person) }
 

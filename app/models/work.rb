@@ -160,8 +160,11 @@ class Work < ApplicationRecord
     save!
   end
 
+  # 最初の著者: 著者 (role 1) のうち、人物 ID が最小の人物。現行サイト (www.aozora.gr.jp) と同じ決め方で、
+  # 図書カードの URL (/cards/<最初の著者>/card<作品>.html) と、ファイルの置き場所 (card_person_id) を決める。
+  # komadome-rs の export の SQL も同じ規則 (その docs/sql.md の「著者」の定義)。変えるときは両方を変える。
   def first_author
-    work_people.where(role_id: 1).first&.person
+    work_people.where(role_id: 1).order(:person_id, :id).first&.person
   end
 
   def kana_type_name
@@ -215,8 +218,25 @@ class Work < ApplicationRecord
     "https://www.aozora.gr.jp/cards/#{card_person_id}/card#{id}.html"
   end
 
+  # 図書カードに載せる関連サイト。現行サイトと同じく、作品の関連サイトに、作品の人物 (役割を問わない) の
+  # 関連サイトを加える。同じサイトは 1 回だけ。並びは、作品のサイト (登録順) のあとに、人物のサイト (登録順)。
+  # komadome-rs の export (cards_work_sites.sql) と同じ規則。変えるときは両方を変える。
+  def card_sites
+    own = sites.order('work_sites.id').to_a
+    of_people = Site.joins(:person_sites)
+                    .where(person_sites: { person_id: work_people.select(:person_id) })
+                    .order('person_sites.id').to_a
+    (own + of_people).uniq
+  end
+
   def xhtml_link
     workfiles.find { |workfile| workfile.html? }
+  end
+
+  # 図書カードの「いますぐ…版で読む」に並べるファイル: HTML と XHTML のすべて。
+  # 現行サイトと同じく、ファイル種別、id の順 (HTML が XHTML より先)。komadome-rs と同じ規則。
+  def html_workfiles
+    workfiles.select(&:html?).sort_by { |workfile| [workfile.filetype_id, workfile.id] }
   end
 
   def full_title
