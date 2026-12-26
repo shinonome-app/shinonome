@@ -86,7 +86,7 @@ class Work < ApplicationRecord
   }
 
   scope :published, ->(date = Time.zone.today) { where('work_status_id = 1 AND started_on <= ?', date) }
-  scope :unpublished, ->(date = Time.zone.today) { where('work_status_id in (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15) OR (work_status_id = 1 AND started_on > ?)', date) }
+  scope :unpublished, ->(date = Time.zone.today) { where('work_status_id in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15) OR (work_status_id = 1 AND started_on > ?)', date) }
   scope :not_proofread, -> { where('work_status_id in (5, 6)') }
 
   # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:
