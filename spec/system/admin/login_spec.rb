@@ -15,7 +15,7 @@ describe 'log_in' do
         visit '/admin/'
         click_on 'ログイン'
 
-        expect(page).to have_content('top page')
+        expect(page).to have_text('top page')
       end
     end
 
@@ -26,7 +26,7 @@ describe 'log_in' do
         visit '/admin/'
         click_on 'ログイン'
 
-        expect(page).to have_content('jiro@example.com は管理者として登録されていません')
+        expect(page).to have_text('jiro@example.com は管理者として登録されていません')
         expect(page).to have_button('ログイン')
       end
     end

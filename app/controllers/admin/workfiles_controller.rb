@@ -3,6 +3,7 @@
 module Admin
   class WorkfilesController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_workfile, only: %i[show edit update destroy]
 
     # GET /admin/workfiles

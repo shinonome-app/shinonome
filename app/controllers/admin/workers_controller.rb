@@ -3,6 +3,7 @@
 module Admin
   class WorkersController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_worker, only: %i[show edit update destroy]
 
     # GET /admin/workers

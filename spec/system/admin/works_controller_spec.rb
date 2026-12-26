@@ -11,12 +11,12 @@ describe Admin::WorksController do
     it '一覧画面が表示される' do
       visit '/admin/works'
 
-      expect(page).to have_content('作品検索')
-      expect(page).to have_content('作品50音順インデックス')
-      expect(page).to have_content('作品状態検索')
-      expect(page).to have_content('著者別インデックス')
-      expect(page).to have_content('著者不明作品検索')
-      expect(page).to have_content('作品一覧')
+      expect(page).to have_text('作品検索')
+      expect(page).to have_text('作品50音順インデックス')
+      expect(page).to have_text('作品状態検索')
+      expect(page).to have_text('著者別インデックス')
+      expect(page).to have_text('著者不明作品検索')
+      expect(page).to have_text('作品一覧')
     end
   end
 
@@ -25,12 +25,12 @@ describe Admin::WorksController do
       it 'エラーになる' do
         visit '/admin/works/new'
         click_on('登録する')
-        expect(page).to have_content('作品新規登録')
-        expect(page).to have_content('入力エラーがあります')
-        expect(page).to have_content('仮名遣い種別を入力してください')
-        expect(page).to have_content('状態を入力してください')
-        expect(page).to have_content('作品名読みを入力してください')
-        expect(page).to have_content('作品名を入力してください')
+        expect(page).to have_text('作品新規登録')
+        expect(page).to have_text('入力エラーがあります')
+        expect(page).to have_text('仮名遣い種別を入力してください')
+        expect(page).to have_text('状態を入力してください')
+        expect(page).to have_text('作品名読みを入力してください')
+        expect(page).to have_text('作品名を入力してください')
       end
     end
 
@@ -54,8 +54,8 @@ describe Admin::WorksController do
         select 'なし', from: '著作権フラグ'
 
         click_on('登録する')
-        expect(page).to have_content('追加しました')
-        expect(page).to have_content('作品データ')
+        expect(page).to have_text('追加しました')
+        expect(page).to have_text('作品データ')
 
         work_id = find('th', text: '作品ID').sibling('td').text
 
@@ -84,13 +84,15 @@ describe Admin::WorksController do
     it '作品データで削除をクリックすると削除される' do
       visit "/admin/works/#{work.id}"
 
-      expect(page).to have_content('作品データ')
-      expect(page).to have_content('作品その1')
+      expect(page).to have_text('作品データ')
+      expect(page).to have_text('作品その1')
 
-      page.find('h1', text: '作品データ').sibling('div').click_on('削除')
       expect do
-        expect(page.accept_confirm).to eq '本当に削除しますか?'
-        expect(page).to have_content '削除しました'
+        message = page.accept_confirm do
+          page.find('h1', text: '作品データ').sibling('div').click_on('削除')
+        end
+        expect(message).to eq '本当に削除しますか?'
+        expect(page).to have_text '削除しました'
       end.to change(Work, :count).by(-1)
 
       expect(Work.where(id: work.id).first).to eq nil

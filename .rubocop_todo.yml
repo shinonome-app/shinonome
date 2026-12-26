@@ -11,3 +11,7 @@ RSpec/AnyInstance:
     - 'spec/requests/admin/workfiles_controller_filesystem_spec.rb'
     - 'spec/requests/admin/workfiles_controller_spec.rb'
     - 'spec/services/workfile_creator_spec.rb'
+
+# params.expect は、許可したキーが 1 つもないと 400 を返す（require + permit は空のハッシュを返す）
+Rails/StrongParametersExpect:
+  Enabled: false

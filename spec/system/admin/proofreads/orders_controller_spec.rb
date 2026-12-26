@@ -15,7 +15,7 @@ describe Admin::Proofreads::OrdersController do
 
       visit orders_new_admin_proofread_path(proofread)
 
-      expect(page).to have_content('ファイルの送付')
+      expect(page).to have_text('ファイルの送付')
       expect(page).to have_button('送付')
       # 必要な要素がページ上に存在するかを確認
     end
@@ -35,7 +35,7 @@ describe Admin::Proofreads::OrdersController do
         perform_enqueued_jobs do
           click_on '送付する'
 
-          expect(page).to have_content('送信しました')
+          expect(page).to have_text('送信しました')
           expect(page).to have_current_path(admin_proofreads_path, ignore_query: true)
         end
 
@@ -65,7 +65,7 @@ describe Admin::Proofreads::OrdersController do
         perform_enqueued_jobs do
           click_on '送付する'
 
-          expect(page).to have_content('送信しました')
+          expect(page).to have_text('送信しました')
           expect(page).to have_current_path(admin_proofreads_path, ignore_query: true)
         end
 

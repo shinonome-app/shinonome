@@ -4,6 +4,7 @@ module Admin
   module Sysadmin
     class WorkfilesController < Admin::ApplicationController
       include Pagy::Backend
+
       before_action :set_workfile, only: %i[show]
 
       # GET /admin/sysadmin/workfiles

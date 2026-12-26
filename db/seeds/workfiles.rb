@@ -9,7 +9,7 @@ Workfile.find_each do |workfile|
 end
 Workfile.connection.execute('TRUNCATE TABLE workfiles, workfile_secrets;')
 
-# rubocop:disable Layout/HeredocIndentation
+# rubocop:disable-next Layout/HeredocIndentation
 SAMPLE_TEXT_FORMAT = <<TEXT
 <%= header %>
 
@@ -35,7 +35,6 @@ SAMPLE_TEXT_FORMAT = <<TEXT
 
 <%= footer %>
 TEXT
-# rubocop:enable Layout/HeredocIndentation
 
 ## Workfiles
 
@@ -77,12 +76,11 @@ def generate_footer(work)
            "校正：#{work.proofreader_text}\n"
          end
   buf << "#{work.updated_at.strftime('%Y年%m月%d日')}作成\n".gsub('年0', '年').gsub('月0', '月')
-  # rubocop:disable Layout/HeredocIndentation
+  # rubocop:disable-next Layout/HeredocIndentation
   buf << <<-TEXT
 青空文庫作成ファイル：
 このファイルは、インターネットの図書館、青空文庫（https://www.aozora.gr.jp/）で作られました。入力、校正、制作にあたったのは、ボランティアの皆さんです。
   TEXT
-  # rubocop:enable Layout/HeredocIndentation
 
   buf
 end

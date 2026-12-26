@@ -43,7 +43,7 @@ module Admin
 
     attr_reader :button_style, :font_color, :href, :icon, :target, :label
 
-    # rubocop:disable Layout/LineLength
+    # rubocop:disable-next Layout/LineLength
     def style_class
       button_styles = {
         primary: 'snm-link grid bg-ab_primary border-2 border-white hover:bg-ab_primary_hover hover:border-2 hover:border-white hover:shadow-[0px_2px_18px_0px_#ebf8ff] active:bg-ab_primary_hover focus-visible:ring ring-gray-300 text-white text-sm font-semibold text-center rounded-lg outline-none transition duration-100 px-8 py-3 mb-2 cursor-pointer',
@@ -54,7 +54,6 @@ module Admin
 
       button_styles[button_style.to_sym]
     end
-    # rubocop:enable Layout/LineLength
 
     def font_style
       FONT_STYLE[font_color.to_sym]

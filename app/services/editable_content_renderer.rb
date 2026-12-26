@@ -10,9 +10,7 @@ class EditableContentRenderer
   end
 
   # 厳格: Natsuzora::Error をそのまま投げる（プレビュー・公開時検証用）
-  def render(source, context)
-    Natsuzora.render(source, context)
-  end
+  delegate :render, to: :Natsuzora
 
   # 寛容: 最新の公開済みコンテンツを描画する。
   # 公開行なし・空・描画エラー時は '' を返し、テンプレート側の

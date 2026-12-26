@@ -75,7 +75,7 @@ RSpec.configure do |config|
       timestamp = Time.current.strftime('%Y%m%d_%H%M%S')
       screenshot_name = "#{example.full_description.parameterize}_#{timestamp}.png"
       save_screenshot(screenshot_name) # rubocop:disable Lint/Debugger
-      puts "\nScreenshot saved: tmp/capybara/#{screenshot_name}"
+      puts "\nScreenshot saved: tmp/capybara/#{screenshot_name}" # rubocop:disable RSpec/Output
     end
   end
 end

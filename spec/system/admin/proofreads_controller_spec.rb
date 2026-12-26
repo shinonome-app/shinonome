@@ -14,14 +14,14 @@ describe Admin::ProofreadsController do
 
       visit '/admin/proofreads'
 
-      expect(page).to have_content('Web校正受付管理')
-      expect(page).to have_content('Web受付作品一覧')
-      expect(page).to have_content('1件の作品が見つかりました。')
-      expect(page).to have_content(proofread.work.title)
-      expect(page).to have_content(proofread.work.kana_type_name)
-      expect(page).to have_content(proofread.work.author_text)
-      expect(page).to have_content(proofread.worker_name)
-      expect(page).to have_content('未')
+      expect(page).to have_text('Web校正受付管理')
+      expect(page).to have_text('Web受付作品一覧')
+      expect(page).to have_text('1件の作品が見つかりました。')
+      expect(page).to have_text(proofread.work.title)
+      expect(page).to have_text(proofread.work.kana_type_name)
+      expect(page).to have_text(proofread.work.author_text)
+      expect(page).to have_text(proofread.worker_name)
+      expect(page).to have_text('未')
     end
   end
 
@@ -36,11 +36,11 @@ describe Admin::ProofreadsController do
 
         click_on(proofread.work.title)
 
-        expect(page).to have_content('申請内容確認')
-        expect(page).to have_content('選択された作品')
-        expect(page).to have_content(proofread.work.title)
-        expect(page).to have_content(proofread.work.author_text)
-        expect(page).to have_content(proofread.work.id)
+        expect(page).to have_text('申請内容確認')
+        expect(page).to have_text('選択された作品')
+        expect(page).to have_text(proofread.work.title)
+        expect(page).to have_text(proofread.work.author_text)
+        expect(page).to have_text(proofread.work.id)
 
         expect(page).to have_field('admin_proofread_form_original_book_title', with: original_book.title)
         # expect(page).to have_field('出版社名', with: original_book.publisher)
@@ -54,12 +54,12 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
+        expect(page).to have_text('申請内容確認')
         choose '上記の内容で耕作員を新規登録する'
         click_on('再検索')
-        expect(page).to have_content('申請内容確認')
-        expect(page).to have_content(proofread.worker_name)
-        expect(page).to have_content('-1')
+        expect(page).to have_text('申請内容確認')
+        expect(page).to have_text(proofread.worker_name)
+        expect(page).to have_text('-1')
         expect(page).to have_field('admin_proofread_form_original_book_title', with: original_book.title)
       end
 
@@ -71,14 +71,14 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
+        expect(page).to have_text('申請内容確認')
         choose '上記の内容で耕作員を新規登録する'
         click_on('再検索')
         click_on('関連付ける')
-        expect(page).to have_content('Web校正受付管理')
-        expect(page).to have_content('Web受付作品一覧')
-        expect(page).to have_content('更新しました')
-        expect(page).to have_content(proofread.worker_name)
+        expect(page).to have_text('Web校正受付管理')
+        expect(page).to have_text('Web受付作品一覧')
+        expect(page).to have_text('更新しました')
+        expect(page).to have_text(proofread.worker_name)
 
         worker = Worker.last
         expect(worker.name).to eq proofread.worker_name
@@ -100,7 +100,7 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
+        expect(page).to have_text('申請内容確認')
         fill_in '底本名', with: '更新底本1'
         fill_in '出版社名', with: '更新出版社名1'
         fill_in '初版発行年', with: '更新初版発行年1'
@@ -112,7 +112,7 @@ describe Admin::ProofreadsController do
         choose '上記の内容で耕作員を新規登録する'
         click_on('再検索')
         click_on('関連付ける')
-        expect(page).to have_content('更新しました')
+        expect(page).to have_text('更新しました')
 
         original_book.reload
         original_book2.reload
@@ -137,12 +137,12 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
+        expect(page).to have_text('申請内容確認')
         choose worker.name
         click_on('再検索')
-        expect(page).to have_content('申請内容確認')
-        expect(page).to have_content(proofread.worker_name)
-        expect(page).to have_content(worker.id)
+        expect(page).to have_text('申請内容確認')
+        expect(page).to have_text(proofread.worker_name)
+        expect(page).to have_text(worker.id)
         expect(page).to have_field('admin_proofread_form_original_book_title', with: original_book.title)
       end
 
@@ -155,14 +155,14 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
+        expect(page).to have_text('申請内容確認')
         choose worker.name
         click_on('再検索')
         click_on('関連付ける')
-        expect(page).to have_content('Web校正受付管理')
-        expect(page).to have_content('Web受付作品一覧')
-        expect(page).to have_content('更新しました')
-        expect(page).to have_content(proofread.worker_name)
+        expect(page).to have_text('Web校正受付管理')
+        expect(page).to have_text('Web受付作品一覧')
+        expect(page).to have_text('更新しました')
+        expect(page).to have_text(proofread.worker_name)
 
         new_worker = Worker.last
         proofread.reload
@@ -184,10 +184,10 @@ describe Admin::ProofreadsController do
         visit '/admin/proofreads'
 
         click_on(proofread.work.title)
-        expect(page).to have_content('申請内容確認')
-        expect(page).to have_no_content('再検索')
-        expect(page).to have_content(worker.name)
-        expect(page).to have_content(worker.id)
+        expect(page).to have_text('申請内容確認')
+        expect(page).to have_no_text('再検索')
+        expect(page).to have_text(worker.name)
+        expect(page).to have_text(worker.id)
         expect(page).to have_field('admin_proofread_form_original_book_title', with: original_book.title)
       end
 
@@ -201,10 +201,10 @@ describe Admin::ProofreadsController do
 
         click_on(proofread.work.title)
         click_on('関連付ける')
-        expect(page).to have_content('Web校正受付管理')
-        expect(page).to have_content('Web受付作品一覧')
-        expect(page).to have_content('更新しました')
-        expect(page).to have_content(proofread.worker_name)
+        expect(page).to have_text('Web校正受付管理')
+        expect(page).to have_text('Web受付作品一覧')
+        expect(page).to have_text('更新しました')
+        expect(page).to have_text(proofread.worker_name)
 
         proofread.reload
         expect(worker.id).to eq proofread.worker_id

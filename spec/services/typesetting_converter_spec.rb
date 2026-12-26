@@ -27,7 +27,7 @@ RSpec.describe TypesettingConverter do
       end.not_to raise_error
 
       expect(result.converted?).to be false
-      expect(result.error_message).to match(/変換できない文字/)
+      expect(result.error_message).to include('変換できない文字')
     end
   end
 end

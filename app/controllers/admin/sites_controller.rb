@@ -3,6 +3,7 @@
 module Admin
   class SitesController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_site, only: %i[show edit update destroy]
 
     # GET /admin/sites

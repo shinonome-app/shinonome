@@ -4,6 +4,7 @@ module Admin
   # そらもよう管理
   class NewsEntriesController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_news_entry, only: %i[show edit update destroy]
 
     # GET /admin/news_entries

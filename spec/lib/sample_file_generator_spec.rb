@@ -18,7 +18,7 @@ RSpec.describe SampleFileGenerator do
       it '正しいテキストが生成される' do
         text = SampleFileGenerator.new.text_convert(work)
 
-        # rubocop:disable Layout/HeredocIndentation
+        # rubocop:disable-next Layout/HeredocIndentation
         expect(text).to eq <<TEXT.gsub("\n", "\r\n")
 #{work.title}
 #{work.subtitle}
@@ -51,7 +51,6 @@ RSpec.describe SampleFileGenerator do
 このファイルは、インターネットの図書館、青空文庫（https://www.aozora.gr.jp/）で作られました。入力、校正、制作にあたったのは、ボランティアの皆さんです。
 
 TEXT
-        # rubocop:enable Layout/HeredocIndentation
       end
     end
 
@@ -66,7 +65,7 @@ TEXT
       it '正しいテキストが生成される' do
         text = SampleFileGenerator.new.text_convert(work)
 
-        # rubocop:disable Layout/HeredocIndentation
+        # rubocop:disable-next Layout/HeredocIndentation
         expect(text).to eq <<TEXT.gsub("\n", "\r\n")
 #{work.title}
 #{work.original_title}
@@ -100,7 +99,6 @@ TEXT
 このファイルは、インターネットの図書館、青空文庫（https://www.aozora.gr.jp/）で作られました。入力、校正、制作にあたったのは、ボランティアの皆さんです。
 
 TEXT
-        # rubocop:enable Layout/HeredocIndentation
       end
     end
   end
@@ -124,7 +122,7 @@ TEXT
 
         text = workfile.filesystem.read.force_encoding('utf-8')
 
-        # rubocop:disable Layout/HeredocIndentation
+        # rubocop:disable-next Layout/HeredocIndentation
         expect(text).to eq <<HTML
 <html>
 <head>
@@ -166,7 +164,6 @@ TEXT
 </body>
 </html>
 HTML
-        # rubocop:enable Layout/HeredocIndentation
       end
     end
 
@@ -183,7 +180,7 @@ HTML
         SampleFileGenerator.new.generate_sample_html(workfile)
         text = workfile.filesystem.read.force_encoding('utf-8')
 
-        # rubocop:disable Layout/HeredocIndentation
+        # rubocop:disable-next Layout/HeredocIndentation
         expect(text).to eq <<HTML
 <html>
 <head>
@@ -226,7 +223,6 @@ HTML
 </body>
 </html>
 HTML
-        # rubocop:enable Layout/HeredocIndentation
       end
     end
   end

@@ -3,6 +3,7 @@
 module Admin
   class PeopleController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_person, only: %i[show edit update destroy]
 
     # 「関連した作品」テーブルでソート可能な列。

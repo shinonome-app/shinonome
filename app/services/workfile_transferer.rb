@@ -111,6 +111,6 @@ class WorkfileTransferer
   def recent_published_works
     Work.published.includes(:workfiles)
         .where(started_on: start_date..end_date)
-        .order('started_on ASC, id ASC')
+        .order(:started_on, :id)
   end
 end

@@ -288,7 +288,7 @@ module Admin
       return false if person_id.blank? || !Person.exists?(person_id)
 
       person = Person.find(person_id)
-      (!!copyright_flag) != (!!person.copyright_flag)
+      (!!copyright_flag) != !!person.copyright_flag
     end
 
     def similar_title?

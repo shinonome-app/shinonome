@@ -5,6 +5,7 @@ module Admin
     # 管理者管理
     class OthersController < Admin::ApplicationController
       include Pagy::Backend
+
       before_action :set_user, only: %i[edit update destroy]
 
       # GET /users

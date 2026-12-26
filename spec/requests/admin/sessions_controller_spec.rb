@@ -225,7 +225,8 @@ RSpec.describe Admin::SessionsController do
 
     def login_form_token
       get admin_sign_in_path
-      Capybara.string(response.body).find('input[name="authenticity_token"]', visible: :all).value
+      # find_field は hidden の input を対象にしない
+      Capybara.string(response.body).find('input[name="authenticity_token"]', visible: :all).value # rubocop:disable Capybara/SpecificFinders
     end
 
     it 'ログイン画面のトークンがあれば始められる' do

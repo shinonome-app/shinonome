@@ -4,6 +4,7 @@ module Admin
   # 作品管理
   class WorksController < Admin::ApplicationController
     include Pagy::Backend
+
     before_action :set_work, only: %i[show edit update destroy]
 
     # GET /works

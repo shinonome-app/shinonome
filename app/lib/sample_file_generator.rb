@@ -11,7 +11,7 @@ class SampleFileGenerator
     header = generate_header(work)
     footer = generate_footer(work)
 
-    # rubocop:disable Layout/HeredocIndentation
+    # rubocop:disable-next Layout/HeredocIndentation
     sample_text_template = <<~TEXT
 #{header}
 
@@ -37,7 +37,6 @@ class SampleFileGenerator
 
 #{footer}
     TEXT
-    # rubocop:enable Layout/HeredocIndentation
 
     sample_text_template.gsub("\n", "\r\n")
   end
@@ -64,12 +63,11 @@ class SampleFileGenerator
     buf << (work.proofreader_text.blank? ? "校正：？？？\n" : "校正：#{work.proofreader_text}\n")
     buf << "#{work.updated_at_text}作成\n"
 
-    # rubocop:disable Layout/HeredocIndentation
+    # rubocop:disable-next Layout/HeredocIndentation
     buf << <<-TEXT
 青空文庫作成ファイル：
 このファイルは、インターネットの図書館、青空文庫（https://www.aozora.gr.jp/）で作られました。入力、校正、制作にあたったのは、ボランティアの皆さんです。
     TEXT
-    # rubocop:enable Layout/HeredocIndentation
 
     buf
   end
