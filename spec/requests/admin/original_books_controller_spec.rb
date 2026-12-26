@@ -64,6 +64,13 @@ RSpec.describe Admin::OriginalBooksController do
         end.to change(OriginalBook, :count).by(1)
       end
 
+      it '公開する備考 (note) と非公開の備考 (memo) を別々に保存する' do
+        post admin_work_original_books_url(work), params: { original_book: valid_attributes.merge(note: '公開する備考') }
+        original_book = OriginalBook.last
+        expect(original_book.note).to eq '公開する備考'
+        expect(original_book.original_book_secret.memo).to eq '備考'
+      end
+
       it 'redirects to the created original_book' do
         post admin_work_original_books_url(work), params: { original_book: valid_attributes }
         expect(response).to redirect_to(admin_work_url(work))

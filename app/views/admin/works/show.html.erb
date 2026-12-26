@@ -114,6 +114,7 @@
         ["初版発行日", original_book.first_pubdate],
         ["入力に使用した版", original_book.input_edition],
         ["校正に使用した版", original_book.proof_edition],
+        ["備考", original_book.note],
         ["備考(非公開)", original_book.original_book_secret&.memo]
       ])) %>
 
@@ -197,7 +198,8 @@
         ["関連サイト名", site.name],
         ["URL", site.url],
         ["運営者", site.site_secret&.owner_name],
-        ["備考", site.site_secret&.memo]
+        ["備考", site.note],
+        ["備考(非公開)", site.site_secret&.memo]
       ])) %>
 
   <div class="mt-2 flex gap-2">

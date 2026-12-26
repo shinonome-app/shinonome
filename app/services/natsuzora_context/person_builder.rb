@@ -82,7 +82,7 @@ module NatsuzoraContext
 
     def build_sites
       @person.sites.map do |s|
-        { 'name' => s.name.to_s, 'url' => s.url.to_s }
+        { 'name' => s.name.to_s, 'url' => s.url.to_s, 'note' => s.shown_note }
       end
     end
   end

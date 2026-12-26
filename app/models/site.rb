@@ -6,6 +6,7 @@
 #
 #  id         :bigint           not null, primary key
 #  name       :text             not null
+#  note       :text
 #  updated_by :bigint
 #  url        :text             not null
 #  created_at :datetime         not null
@@ -32,4 +33,9 @@ class Site < ApplicationRecord
   validates :name, :url, presence: true
   normalizes :url, with: ->(url) { url.strip }
   validates :url, format: { with: HTTP_URL_FORMAT }, allow_blank: true
+
+  # ページに出す備考 (note)。前後の空白 (全角の空白を含む) を除く。空白だけなら空文字列で、備考の行を出さない
+  def shown_note
+    note.to_s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, '')
+  end
 end

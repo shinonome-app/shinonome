@@ -2,6 +2,7 @@
   <% errors = site.errors %>
   <%= render(Admin::SnmTextFieldComponent.new(form:, name: :name, errors:)) %>
   <%= render(Admin::SnmTextFieldComponent.new(form:, name: :url, errors:)) %>
+  <%= render(Admin::SnmTextAreaComponent.new(form:, name: :note, errors:)) %>
   <%= form.fields_for :site_secret do |secret_form| %>
     <%= render(Admin::SnmTextFieldComponent.new(form: secret_form, name: :owner_name, errors:)) %>
     <%= render(Admin::SnmTextFieldComponent.new(form: secret_form, name: :email, errors:)) %>

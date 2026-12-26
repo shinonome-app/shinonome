@@ -135,7 +135,9 @@ module NatsuzoraContext
           'input_edition' => teihon ? ob.input_edition.to_s : '',
           'proof_edition' => teihon ? ob.proof_edition.to_s : '',
           'booktype' => ob.booktype&.name.to_s,
-          'booktype_id' => ob.booktype_id
+          'booktype_id' => ob.booktype_id,
+          # 備考は、底本にも親本にも出す。空白だけなら出さない (komadome-rs と同じ)
+          'note' => ob.shown_note
         }
       end
     end
@@ -172,7 +174,7 @@ module NatsuzoraContext
 
     def build_sites
       @work.card_sites.map do |s|
-        { 'name' => s.name.to_s, 'url' => s.url.to_s }
+        { 'name' => s.name.to_s, 'url' => s.url.to_s, 'note' => s.shown_note }
       end
     end
 
