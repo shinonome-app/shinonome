@@ -79,6 +79,24 @@ RSpec.describe Admin::ProofreadForm, type: :model do
       end
     end
 
+    context '底本と親本のある作品を、パラメータなしで開いた場合' do
+      before do
+        create(:original_book, work:, booktype_id: 1, title: '底本', publisher: '底本の出版社', first_pubdate: '底本の年')
+        create(:original_book, work:, booktype_id: 2, title: '親本', publisher: '親本の出版社', first_pubdate: '親本の年')
+      end
+
+      it '底本の欄には底本の値、親本の欄には親本の値が入る' do
+        form = Admin::ProofreadForm.new(proofread:, current_admin_user:)
+
+        expect(form.original_book_title).to eq('底本')
+        expect(form.publisher).to eq('底本の出版社')
+        expect(form.first_pubdate).to eq('底本の年')
+        expect(form.original_book_title2).to eq('親本')
+        expect(form.publisher2).to eq('親本の出版社')
+        expect(form.first_pubdate2).to eq('親本の年')
+      end
+    end
+
     context 'with nil params' do
       it 'assigns default values from proofread' do
         allow(work).to receive(:first_teihon)

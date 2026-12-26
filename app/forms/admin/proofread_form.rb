@@ -61,11 +61,7 @@ module Admin
     end
 
     def search_similar_workers
-      if worker_name.present? || worker_kana.present?
-        Worker.where('name ~* ? or name_kana ~* ?', worker_name, worker_kana)
-      else
-        Worker.none
-      end
+      Worker.containing_any(name: worker_name, name_kana: worker_kana)
     end
 
     def email_is_valid
@@ -172,8 +168,8 @@ module Admin
       original_book2 = OriginalBook.find_by(work_id:, booktype_id: 2)
       if original_book2 # rubocop:disable Style/GuardClause
         self.original_book_title2 = original_book2.title
-        self.publisher = original_book2.publisher
-        self.first_pubdate = original_book2.first_pubdate
+        self.publisher2 = original_book2.publisher
+        self.first_pubdate2 = original_book2.first_pubdate
       end
     end
   end

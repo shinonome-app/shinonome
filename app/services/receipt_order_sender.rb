@@ -2,10 +2,10 @@
 
 # 入力発注メール送信
 class ReceiptOrderSender
-  def send(receipt:)
+  def send(receipt:, cc: false)
     @receipt = receipt
 
-    AdminMailer.order_receipt(@receipt).deliver_later
+    AdminMailer.order_receipt(@receipt, cc:).deliver_later
 
     Result.new(sent: true, receipt: @receipt)
   end

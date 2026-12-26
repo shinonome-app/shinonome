@@ -2,11 +2,11 @@
 
 # 校正発注メール送信
 class ProofreadOrderSender
-  def send(proofread:, mail_memo:)
+  def send(proofread:, mail_memo:, cc: false)
     @proofread = proofread
     @mail_memo = mail_memo
 
-    AdminMailer.order_proofread(@proofread, @mail_memo).deliver_later
+    AdminMailer.order_proofread(@proofread, @mail_memo, cc:).deliver_later
 
     Result.new(sent: true, proofread: @proofread, mail_memo: @mail_memo)
   end

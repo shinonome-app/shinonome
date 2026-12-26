@@ -43,6 +43,7 @@ describe Admin::Proofreads::OrdersController do
         expect(ActionMailer::Base.deliveries.size).to eq(1)
 
         mail = ActionMailer::Base.deliveries.last
+        expect(mail.cc).to be_nil
         expect(mail.to).to include('worker@example.com')
         expect(mail.from).to include('from@example.com')
         expect(mail.subject).to eq("「#{work.title} #{work.subtitle}」校正のお願い")
@@ -54,7 +55,9 @@ describe Admin::Proofreads::OrdersController do
     end
 
     context '青空文庫にCCする' do
-      it '送付すると、成功のメッセージが表示されてメールが送信される' do
+      include_context 'with reception email'
+
+      it '送付すると、成功のメッセージが表示されて、青空文庫に CC したメールが送信される' do
         work = create(:work, :with_person, :teihon, work_status_id: 5)
         worker = create(:worker, name: '青空太郎')
         proofread = create(:proofread, :non_ordered, work:, worker:)
@@ -73,6 +76,7 @@ describe Admin::Proofreads::OrdersController do
 
         mail = ActionMailer::Base.deliveries.last
 
+        expect(mail.cc).to eq([reception_email])
         expect(mail.to).to include('worker@example.com')
         expect(mail.from).to include('from@example.com')
         expect(mail.subject).to eq("「#{work.title} #{work.subtitle}」校正のお願い")
