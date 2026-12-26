@@ -61,6 +61,8 @@ describe Admin::ProofreadsController do
         expect(page).to have_text(proofread.worker_name)
         expect(page).to have_text('-1')
         expect(page).to have_field('admin_proofread_form_original_book_title', with: original_book.title)
+        # フォームの値（耕作員の名前やメールアドレス）は URL に載らない
+        expect(page).to have_current_path(admin_proofread_worker_search_path(proofread))
       end
 
       it '再検索後そのまま登録すると新しい耕作員が登録される' do
