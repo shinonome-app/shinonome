@@ -162,6 +162,18 @@ RSpec.describe Work do
     end
   end
 
+  describe '#html_workfiles' do
+    it 'HTML と XHTML のファイルを、種別、id の順で返す (テキストは含まない)' do
+      work = create(:work, :with_person)
+      xhtml = create(:workfile, :xhtml, work:)
+      html = create(:workfile, work:, filetype: Filetype.find(3), compresstype: Compresstype.find(1))
+      create(:workfile, :zip, work:)
+
+      expect(work.reload.html_workfiles).to eq([html, xhtml])
+      expect(work.html_workfiles.map(&:html_label)).to eq(%w[HTML XHTML])
+    end
+  end
+
   describe '#first_author' do
     it '著者のうち、人物 ID が最小の人物を返す (登録の順ではない)' do
       work = create(:work)

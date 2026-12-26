@@ -35,6 +35,18 @@ RSpec.describe Person do
     it_behaves_like 'an http url attribute'
   end
 
+  describe '#name_en' do
+    it '姓と名の英字を「姓, 名」でつなぐ (片方だけでもよい)' do
+      expect(build(:person, last_name_en: 'Natsume', first_name_en: 'Soseki').name_en).to eq('Natsume, Soseki')
+      expect(build(:person, last_name_en: 'Homer', first_name_en: nil).name_en).to eq('Homer, ')
+    end
+
+    it 'どちらもなければ nil (空文字列でも)' do
+      expect(build(:person, last_name_en: nil, first_name_en: nil).name_en).to be_nil
+      expect(build(:person, last_name_en: '', first_name_en: '').name_en).to be_nil
+    end
+  end
+
   describe '.in_reading_order' do
     it '現行サイトと同じ読みの順に並べる (sortkey が同じなら、姓読みを sortkey2 より先に比べる)' do
       iba = create(:person, last_name: '伊庭', last_name_kana: 'いば', sortkey: 'いは',

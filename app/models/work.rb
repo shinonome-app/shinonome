@@ -222,6 +222,12 @@ class Work < ApplicationRecord
     workfiles.find { |workfile| workfile.html? }
   end
 
+  # 図書カードの「いますぐ…版で読む」に並べるファイル: HTML と XHTML のすべて。
+  # 現行サイトと同じく、ファイル種別、id の順 (HTML が XHTML より先)。komadome-rs と同じ規則。
+  def html_workfiles
+    workfiles.select(&:html?).sort_by { |workfile| [workfile.filetype_id, workfile.id] }
+  end
+
   def full_title
     if subtitle.present?
       "#{title} #{subtitle}"

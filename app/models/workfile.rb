@@ -137,6 +137,11 @@ class Workfile < ApplicationRecord
     filetype&.html?
   end
 
+  # 「いますぐ…版で読む」に書く種別。現行サイトと同じ: 種別名が X で始まれば XHTML、それ以外は HTML。
+  def html_label
+    filetype&.name.to_s.start_with?('X') ? 'XHTML' : 'HTML'
+  end
+
   def text?
     filetype&.text?
   end

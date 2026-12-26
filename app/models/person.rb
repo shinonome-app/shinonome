@@ -123,8 +123,9 @@ class Person < ApplicationRecord
     "#{last_name_kana} #{first_name_kana}"
   end
 
+  # "姓, 名" (英字)。どちらもなければ (nil でも空文字列でも) nil: 図書カードは「ローマ字表記」の行を出さない。
   def name_en
-    "#{last_name_en}, #{first_name_en}" if last_name_en || first_name_en
+    "#{last_name_en}, #{first_name_en}" if last_name_en.present? || first_name_en.present?
   end
 
   def published_works
