@@ -7,6 +7,7 @@
 #  id            :bigint           not null, primary key
 #  first_pubdate :text
 #  input_edition :text
+#  note          :text
 #  proof_edition :text
 #  publisher     :text
 #  title         :text             not null

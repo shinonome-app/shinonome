@@ -6,6 +6,7 @@
 #
 #  id         :bigint           not null, primary key
 #  name       :text             not null
+#  note       :text
 #  updated_by :bigint
 #  url        :text             not null
 #  created_at :datetime         not null

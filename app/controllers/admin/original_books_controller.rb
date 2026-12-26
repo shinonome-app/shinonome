@@ -58,7 +58,7 @@ module Admin
     # Only allow a list of trusted parameters through.
     def original_book_params
       params.require(:original_book).permit(:work_id, :title, :publisher, :first_pubdate, :input_edition,
-                                            :proof_edition, :booktype_id,
+                                            :proof_edition, :booktype_id, :note,
                                             { original_book_secret_attributes: %i[id memo] })
     end
   end

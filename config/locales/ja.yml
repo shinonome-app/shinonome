@@ -118,6 +118,7 @@ ja:
         proof_edition: "校正に使用した版"
         booktype_id: "種別フラグ"
         booktype: "種別フラグ"
+        note: "備考"
       shinonome/original_book_secret:
         memo: "備考(非公開)"
       person:
@@ -192,6 +193,7 @@ ja:
         id: "関連サイトID"
         name: "関連サイト名"
         url: "関連サイトURL"
+        note: "備考"
         created_at: "作成日時"
         updated_at: "更新日時"
         updated_by: "更新者"

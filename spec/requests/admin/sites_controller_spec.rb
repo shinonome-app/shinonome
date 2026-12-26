@@ -79,6 +79,13 @@ RSpec.describe Admin::SitesController do
         end.to change(Site, :count).by(1)
       end
 
+      it '公開する備考 (note) と非公開の備考 (memo) を別々に保存する' do
+        post admin_sites_url, params: { site: valid_attributes.merge(note: '公開する備考') }
+        site = Site.last
+        expect(site.note).to eq '公開する備考'
+        expect(site.site_secret.memo).to eq '備考'
+      end
+
       it 'redirects to the created site' do
         post admin_sites_url, params: { site: valid_attributes }
         expect(response).to redirect_to(admin_site_url(Site.last))

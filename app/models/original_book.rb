@@ -7,6 +7,7 @@
 #  id            :bigint           not null, primary key
 #  first_pubdate :text
 #  input_edition :text
+#  note          :text
 #  proof_edition :text
 #  publisher     :text
 #  title         :text             not null
@@ -40,4 +41,9 @@ class OriginalBook < ApplicationRecord
 
   validates :booktype_id, presence: true # rubocop:disable Rails/RedundantPresenceValidationOnBelongsTo
   validates :title, presence: true
+
+  # ページに出す備考 (note)。前後の空白 (全角の空白を含む) を除く。空白だけなら空文字列で、備考の行を出さない
+  def shown_note
+    note.to_s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, '')
+  end
 end
