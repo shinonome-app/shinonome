@@ -185,25 +185,57 @@ class Work < ApplicationRecord
     original_books.where(booktype: 2).first
   end
 
-  def author_text
-    work_people.select { |wp| wp.role_id == 1 }.map { |wp| wp.person.name }.join(', ')
-    # work_people.where(role_id: 1).map { |a| a.person.name }.join(', ')
+  # 一覧の 1 つの欄につなぐ名前。現行サイト (www.aozora.gr.jp) と同じく、人物は人物 ID の順、耕作員は耕作員 ID の順に
+  # 並べる (登録の順ではない)。komadome-rs の export の SQL も同じ規則。変えるときは両方を変える。
+  # with_id: true にすると「名前(人物ID)」の形になる (作業中の一覧で使う)。
+
+  # 〜_names は名前の配列 (一覧ページは 1 人ずつ行を分けて出す)、〜_text はそれをつないだ文字列。
+
+  # 著者名
+  def author_names(with_id: false)
+    people_names(people_with_role { |role_id| role_id == 1 }, with_id:)
   end
 
-  def base_author_text
-    work_people.where(role_id: 1).map { |a| a.person.original_person&.name }.compact.join(', ')
+  # 著者基本名: 著者ごとの基本人物 (別名の人物の、もとの名前)。基本人物のない著者は飛ばす
+  def base_author_names(with_id: false)
+    people_names(people_with_role { |role_id| role_id == 1 }.filter_map(&:original_person), with_id:)
+  end
+
+  # 翻訳者名等: 著者以外の全員 (翻訳者、校訂者、編者など)
+  def non_author_names(with_id: false)
+    people_names(people_with_role { |role_id| role_id != 1 }, with_id:)
+  end
+
+  def inputer_names
+    work_workers.where(worker_role_id: 1).order(:worker_id, :id).map { |bw| bw.worker.name }
+  end
+
+  def proofreader_names
+    work_workers.where(worker_role_id: 2).order(:worker_id, :id).map { |bw| bw.worker.name }
+  end
+
+  def author_text(with_id: false)
+    author_names(with_id:).join(', ')
+  end
+
+  def base_author_text(with_id: false)
+    base_author_names(with_id:).join(', ')
   end
 
   def translator_text
-    work_people.where(role_id: 2).map { |a| a.person.name }.join(', ')
+    people_names(people_with_role { |role_id| role_id == 2 }).join(', ')
+  end
+
+  def non_author_text(with_id: false)
+    non_author_names(with_id:).join(', ')
   end
 
   def inputer_text
-    work_workers.where(worker_role_id: 1).map { |bw| bw.worker.name }.join('、')
+    inputer_names.join('、')
   end
 
   def proofreader_text
-    work_workers.where(worker_role_id: 2).map { |bw| bw.worker.name }.join('、')
+    proofreader_names.join('、')
   end
 
   def workfile
@@ -259,6 +291,15 @@ class Work < ApplicationRecord
   end
 
   private
+
+  # 役割が条件に合う人物を、人物 ID の順で返す
+  def people_with_role
+    work_people.select { |wp| yield(wp.role_id) }.sort_by { |wp| [wp.person_id, wp.id] }.map(&:person)
+  end
+
+  def people_names(people, with_id: false)
+    people.map { |person| with_id ? "#{person.name}(#{person.id})" : person.name }
+  end
 
   def set_sortkey
     self.sortkey = Kana.convert_sortkey(title_kana) if sortkey.blank?

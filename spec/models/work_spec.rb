@@ -162,6 +162,50 @@ RSpec.describe Work do
     end
   end
 
+  describe '一覧の欄につなぐ名前' do
+    let(:work) { create(:work) }
+    # 人物 ID は author < alias_author < translator < editor。登録は ID の逆順
+    let!(:author) { create(:person, last_name: '泉', first_name: '鏡花') }
+    let!(:alias_author) { create(:person, last_name: '泉', first_name: '鏡太郎') }
+    let!(:translator) { create(:person, last_name: '森', first_name: '鴎外') }
+    let!(:editor) { create(:person, last_name: '吉田', first_name: '精一') }
+
+    before do
+      create(:base_person, person: alias_author, original_person: author)
+      create(:work_person, work:, person: editor, role_id: 4)
+      create(:work_person, work:, person: translator, role_id: 2)
+      create(:work_person, work:, person: alias_author, role_id: 1)
+      create(:work_person, work:, person: author, role_id: 1)
+      work.reload
+    end
+
+    it '著者名は、人物 ID の順 (登録の順ではない)' do
+      expect(work.author_text).to eq('泉 鏡花, 泉 鏡太郎')
+      expect(work.author_text(with_id: true)).to eq("泉 鏡花(#{author.id}), 泉 鏡太郎(#{alias_author.id})")
+    end
+
+    it '著者基本名は、基本人物のある著者の分だけ' do
+      expect(work.base_author_text).to eq('泉 鏡花')
+      expect(work.base_author_text(with_id: true)).to eq("泉 鏡花(#{author.id})")
+    end
+
+    it '翻訳者名等は、著者以外の全員を人物 ID の順で' do
+      expect(work.non_author_text).to eq('森 鴎外, 吉田 精一')
+      expect(work.non_author_text(with_id: true)).to eq("森 鴎外(#{translator.id}), 吉田 精一(#{editor.id})")
+      expect(work.translator_text).to eq('森 鴎外')
+    end
+
+    it '入力者、校正者は、耕作員 ID の順 (登録の順ではない)' do
+      first, second, proofreader = create_list(:worker, 3)
+      create(:work_worker, work:, worker: second, worker_role_id: 1)
+      create(:work_worker, work:, worker: first, worker_role_id: 1)
+      create(:work_worker, work:, worker: proofreader, worker_role_id: 2)
+
+      expect(work.inputer_text).to eq("#{first.name}、#{second.name}")
+      expect(work.proofreader_text).to eq(proofreader.name)
+    end
+  end
+
   describe '#card_sites' do
     it '作品のサイト (登録順) のあとに、作品の人物のサイトを、重複なく返す' do
       work = create(:work)

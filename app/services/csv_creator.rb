@@ -215,8 +215,9 @@ class CsvCreator
   end
 
   def not_author_names(work)
+    # 翻訳者名等: 著者以外の全員を、現行サイトの CSV と同じく人物 ID の順に並べる (komadome-rs の generate_zip と同じ)
     not_author_names =
-      work.work_people.order(:id).select { |work_person| work_person.not_author? }.map { |work_person| work_person.person.name }
+      work.work_people.order(:person_id, :id).select { |work_person| work_person.not_author? }.map { |work_person| work_person.person.name }
     not_author_names.join('、')
   end
 
