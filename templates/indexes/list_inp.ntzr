@@ -153,14 +153,38 @@
 
   <footer class="pt-3 pb-14">
     <div>
-      <span class="pr-3">
-        ●
-        <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index.html">トップ</a>
+      <span>●作家リスト：作業中　</span>
+      <a href="/index_pages/person_inp_a.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[あ]</a>
+      <a href="/index_pages/person_inp_ka.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[か]</a>
+      <a href="/index_pages/person_inp_sa.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[さ]</a>
+      <a href="/index_pages/person_inp_ta.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[た]</a>
+      <a href="/index_pages/person_inp_na.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[な]</a>
+      <a href="/index_pages/person_inp_ha.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[は]</a>
+      <a href="/index_pages/person_inp_ma.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[ま]</a>
+      <a href="/index_pages/person_inp_ya.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[や]</a>
+      <a href="/index_pages/person_inp_ra.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[ら]</a>
+      <a href="/index_pages/person_inp_wa.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[わ]</a>
+      <a href="/index_pages/person_inp_zz.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[他]</a>
+    </div>
+    <div>
+      <span>●作家リスト：全　　　</span>
+      <span>
+        <a href="/index_pages/person_all_a.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[あ]</a>
+        <a href="/index_pages/person_all_ka.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[か]</a>
+        <a href="/index_pages/person_all_sa.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[さ]</a>
+        <a href="/index_pages/person_all_ta.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[た]</a>
+        <a href="/index_pages/person_all_na.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[な]</a>
+        <a href="/index_pages/person_all_ha.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[は]</a>
+        <a href="/index_pages/person_all_ma.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[ま]</a>
+        <a href="/index_pages/person_all_ya.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[や]</a>
+        <a href="/index_pages/person_all_ra.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[ら]</a>
+        <a href="/index_pages/person_all_wa.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[わ]</a>
+        <a href="/index_pages/person_all_zz.html" class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline">[他]</a>
       </span>
-      <span class="pr-3">
-        ●
-        <a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/index_top.html">インデックス</a>
-      </span>
+    </div>
+
+    <div>
+      ●<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index.html">トップ</a>　●<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/index_top.html">インデックス</a>／<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/index_all.html">全</a>　●<a class="text-blue-700 hover:text-gray-100 hover:bg-blue-700 visited:text-purple-600 underline" href="/index_pages/person{[ person_id ]}.html#sakuhin_list_2">作家別作品リスト</a>
     </div>
   </footer>
 </div>
