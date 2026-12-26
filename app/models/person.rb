@@ -77,12 +77,19 @@ class Person < ApplicationRecord
     end
   }
 
-  # 非公開作品を持つ人物をカナ先頭でフィルタし、(sortkey, sortkey2, id) 順で返す。
+  # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:
+  # sortkey、姓読み、sortkey2、名読み、姓、名。最後は id で決める。
+  # komadome-rs の export の SQL (person_indexes.sql など) と同じ規則。変えるときは両方を変える。
+  scope :in_reading_order, lambda {
+    order(:sortkey, :last_name_kana, :sortkey2, :first_name_kana, :last_name, :first_name, :id)
+  }
+
+  # 非公開作品を持つ人物をカナ先頭でフィルタし、読みの順 (in_reading_order) で返す。
   # komadome の作家別索引 (作業中) で利用。
   scope :with_unpublished_works_by_kana, lambda { |char|
     with_name_firstchar(char)
       .joins(:works).merge(Work.unpublished).distinct
-      .order(:sortkey, :sortkey2, :id)
+      .in_reading_order
   }
 
   def other_people
