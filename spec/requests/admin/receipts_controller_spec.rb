@@ -43,6 +43,22 @@ RSpec.describe Admin::ReceiptsController do
       end
     end
 
+    context '受付が未発注で、編集画面を開いた場合' do
+      let(:receipt) { create(:receipt, :non_ordered, title: '未発注タイトル', kana_type_id: 2) }
+
+      it '保存済みの値がフォームに入っている' do
+        get edit_admin_receipt_path(receipt.id)
+
+        expect(response).to have_http_status(:ok)
+        html = response.parsed_body
+        expect(html.at_css('#receipt_title')['value']).to eq('未発注タイトル')
+        expect(html.at_css('#receipt_original_book_title')['value']).to eq(receipt.original_book_title)
+        expect(html.at_css('#receipt_memo').text.strip).to eq(receipt.memo.to_s)
+        expect(html.at_css('#receipt_kana_type_id option[selected]')['value']).to eq('2')
+        expect(html.at_css('#receipt_no_send_mail')['checked']).to be_nil
+      end
+    end
+
     context '受付が発注済みの場合' do
       let(:ordered_receipt) { create(:receipt, title: '発注済みタイトル', register_status: :ordered) }
 
@@ -149,6 +165,34 @@ RSpec.describe Admin::ReceiptsController do
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('入力者のメールアドレスが登録されていないため')
         expect(receipt.reload).to be_non_ordered
+      end
+
+      it '再表示しても、入力した値は保たれる' do
+        params = { receipt: valid_params[:receipt].merge(memo: '入力中のメモ', kana_type_id: 2) }
+        patch admin_receipt_path(receipt.id), params: params
+
+        html = response.parsed_body
+        expect(html.at_css('#receipt_title')['value']).to eq('更新されたタイトル')
+        expect(html.at_css('#receipt_original_book_title')['value']).to eq('オリジナルタイトル')
+        expect(html.at_css('#receipt_memo').text.strip).to eq('入力中のメモ')
+        expect(html.at_css('#receipt_kana_type_id option[selected]')['value']).to eq('2')
+      end
+
+      it '再表示しても、メールの選択は保たれる' do
+        params = { receipt: valid_params[:receipt].merge(no_send_mail: 1, cc_flag: 1) }
+        patch admin_receipt_path(receipt.id), params: params
+
+        html = response.parsed_body
+        expect(html.at_css('#receipt_no_send_mail')['checked']).to be_present
+        expect(html.at_css('#receipt_cc_flag')['checked']).to be_present
+      end
+
+      it '選択していなければ、再表示でもチェックは付かない' do
+        patch admin_receipt_path(receipt.id), params: valid_params
+
+        html = response.parsed_body
+        expect(html.at_css('#receipt_no_send_mail')['checked']).to be_nil
+        expect(html.at_css('#receipt_cc_flag')['checked']).to be_nil
       end
     end
 

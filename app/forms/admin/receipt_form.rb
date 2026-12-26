@@ -127,10 +127,6 @@ module Admin
       nil
     end
 
-    def to_model
-      receipt
-    end
-
     # 「入力のお願い」メールを送るか
     def send_mail?
       no_send_mail != 1
