@@ -40,6 +40,10 @@ module NatsuzoraContext
         'description' => nl2br(@work.description.to_s),
         'has_copyright' => @work.copyright?,
         'card_path' => "/cards/#{format('%06d', first_author_id)}/card#{@work.id}.html",
+        # リンクを共有したときに出る内容 (Open Graph のタグ)。komadome-rs の og_url / og_title / og_image と同じ
+        'og_url' => "#{main_site_url}/cards/#{format('%06d', first_author_id)}/card#{@work.id}.html",
+        'og_title' => "#{@work.title} (#{author_names.join('　')})",
+        'og_image' => "#{main_site_url}/images/top_logo_300x300.png",
         'xhtml_url' => xhtml_url,
         'read_links' => build_read_links(first_author_id, main_site_url),
         'bibclasses_text' => bibclasses_text,
@@ -63,6 +67,11 @@ module NatsuzoraContext
 
     def nl2br(str)
       str.gsub("\r\n", '<br>').gsub("\n", '<br>')
+    end
+
+    # 著者名。人物 ID の順 (図書カードに並べる順)
+    def author_names
+      @work.work_people.select { |wp| wp.role_id == 1 }.sort_by { |wp| [wp.person_id, wp.id] }.map { |wp| wp.person.name }
     end
 
     def build_authors
