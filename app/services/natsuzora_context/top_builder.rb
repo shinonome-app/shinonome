@@ -28,8 +28,8 @@ module NatsuzoraContext
 
     def build_base_context
       new_works, new_works_published_on = fetch_new_works
-      latest_news_entry = NewsEntry.published.order(published_on: :desc).first
-      topics = NewsEntry.topics.order(published_on: :desc).limit(TOPICS_LIMIT)
+      latest_news_entry = NewsEntry.published.newest_first.first
+      topics = NewsEntry.topics.newest_first.limit(TOPICS_LIMIT)
 
       {
         'page_title' => '青空文庫',
