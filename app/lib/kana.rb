@@ -31,9 +31,52 @@ class Kana
                 wa: 'わ', wo: 'を', nn: 'ん',
                 zz: nil }.freeze
 
-  def self.from_kana(kana)
-    sym = ROMA2KANA.invert[kana] || :zz
-    new(sym)
+  # かなのページ (か、き、… と「その他」) への振り分け。現行サイト (www.aozora.gr.jp) の規則で、
+  # 旧システムの getKanaQuery と同じ: 読み (sortkey) が濁音、半濁音、カタカナで始まるものは、
+  # 清音のひらがなのページに載せる (「ぱんとまいむ」「ハ…」は「は」)。
+  # komadome-rs (generator/kana.rs) と同じ規則。変えるときは両方を変える。
+  KANA_VARIANTS = {
+    'あ' => 'あア', 'い' => 'いイ', 'う' => 'うウヴ', 'え' => 'えエ', 'お' => 'おオ',
+    'か' => 'かがカガ', 'き' => 'きぎキギ', 'く' => 'くぐクグ', 'け' => 'けげケゲ', 'こ' => 'こごコゴ',
+    'さ' => 'さざサザ', 'し' => 'しじシジ', 'す' => 'すずスズ', 'せ' => 'せぜセゼ', 'そ' => 'そぞソゾ',
+    'た' => 'ただタダ', 'ち' => 'ちぢチヂ', 'つ' => 'つづツヅ', 'て' => 'てでテデ', 'と' => 'とどトド',
+    'な' => 'なナ', 'に' => 'にニ', 'ぬ' => 'ぬヌ', 'ね' => 'ねネ', 'の' => 'のノ',
+    'は' => 'はばぱハバパ', 'ひ' => 'ひびぴヒビピ', 'ふ' => 'ふぶぷフブプ', 'へ' => 'へべぺヘベペ', 'ほ' => 'ほぼぽホボポ',
+    'ま' => 'まマ', 'み' => 'みミ', 'む' => 'むム', 'め' => 'めメ', 'も' => 'もモ',
+    'や' => 'やヤ', 'ゆ' => 'ゆユ', 'よ' => 'よヨ',
+    'ら' => 'らラ', 'り' => 'りリ', 'る' => 'るル', 'れ' => 'れレ', 'ろ' => 'ろロ',
+    'わ' => 'わワ', 'を' => 'をヲ', 'ん' => 'んン'
+  }.freeze
+
+  # 読みの先頭の開きかぎ括弧。現行サイトは読み飛ばす (「「うえにすにしす」かいせつ」は「う」)
+  LEADING_QUOTES = '“「『'
+
+  # どれかのかなで始まる読みの正規表現 (PostgreSQL)。一致しない読みが「その他」
+  ANY_KANA_PATTERN = "^[#{LEADING_QUOTES}]*[あいうえおか-もやゆよら-ろわをんアイウエオカ-モヤユヨラ-ロワヲンヴ]".freeze
+
+  # char (清音のひらがな) のページに載る読みの正規表現 (PostgreSQL)。ページのない文字なら nil
+  def self.sortkey_pattern(char)
+    variants = KANA_VARIANTS[char]
+    variants && "^[#{LEADING_QUOTES}]*[#{variants}]"
+  end
+
+  # 読みが載るページのかな (清音のひらがな)。「その他」なら nil
+  def self.of_sortkey(sortkey)
+    first = sortkey.to_s.each_char.find { |c| LEADING_QUOTES.exclude?(c) }
+    first && KANA_VARIANTS.find { |_, variants| variants.include?(first) }&.first
+  end
+
+  # sortkey に当てる条件。char のページ (「その他」、空なら、かな以外) に載るものを選ぶ。
+  # [SQL の比較演算子, 正規表現] を返す。ページのない文字は、これまでどおり、その文字で始まるもの
+  def self.sortkey_condition(char)
+    return ['!~', ANY_KANA_PATTERN] if char.blank? || char == 'その他'
+
+    ['~', sortkey_pattern(char) || "^#{char}"]
+  end
+
+  # 読み (sortkey) の載るページ。先頭の 1 文字だけを渡してもよい
+  def self.from_kana(sortkey)
+    new(ROMA2KANA.invert[of_sortkey(sortkey)] || :zz)
   end
 
   def self.each_sym_and_char(&)

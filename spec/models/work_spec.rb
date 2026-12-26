@@ -287,6 +287,32 @@ RSpec.describe Work do
     end
   end
 
+  describe '.with_title_firstchar' do
+    let!(:plain) { create(:work, sortkey: 'はなし') }
+    let!(:half_voiced) { create(:work, sortkey: 'ぱんとまいむ') }
+    let!(:katakana) { create(:work, sortkey: 'ハイカラ') }
+    let!(:quoted) { create(:work, sortkey: '「はる」かいせつ') }
+    let!(:other_kana) { create(:work, sortkey: 'ひかり') }
+    let!(:not_kana) { create(:work, sortkey: '100ねん') }
+
+    it 'かなのページには、濁音、半濁音、カタカナ、かぎ括弧つきで始まる読みも載る (現行サイトと同じ)' do
+      expect(Work.with_title_firstchar('は')).to contain_exactly(plain, half_voiced, katakana, quoted)
+      expect(Work.with_title_firstchar('ひ')).to contain_exactly(other_kana)
+    end
+
+    it '「その他」と空は、かな以外で始まる読み' do
+      expect(Work.with_title_firstchar('その他')).to contain_exactly(not_kana)
+      expect(Work.with_title_firstchar(nil)).to contain_exactly(not_kana)
+    end
+
+    it 'どの作品も、かなのページか「その他」のどれか 1 つにだけ載る' do
+      pages = Kana::KANA_VARIANTS.keys.map { |char| Work.with_title_firstchar(char).pluck(:id) } +
+              [Work.with_title_firstchar('その他').pluck(:id)]
+
+      expect(pages.flatten).to match_array(Work.pluck(:id))
+    end
+  end
+
   describe '.in_reading_order' do
     let(:series) { { title: 'シリーズ', title_kana: 'しりいず', sortkey: 'しりいす' } }
 

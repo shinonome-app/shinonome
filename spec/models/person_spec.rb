@@ -68,6 +68,17 @@ RSpec.describe Person do
     end
   end
 
+  describe '.with_name_firstchar' do
+    it 'かなのページには、濁音、カタカナで始まる読みも載る。「その他」は、かな以外' do
+      plain = create(:person, sortkey: 'はやし')
+      voiced = create(:person, sortkey: 'バニヤン')
+      not_kana = create(:person, sortkey: '100ねん')
+
+      expect(Person.with_name_firstchar('は')).to contain_exactly(plain, voiced)
+      expect(Person.with_name_firstchar('その他')).to contain_exactly(not_kana)
+    end
+  end
+
   describe '.with_unpublished_works_by_kana' do
     it '作業中の作品を持つ人物を、読みの順で、重複なく返す' do
       iba = create(:person, last_name: '伊庭', last_name_kana: 'いば', sortkey: 'いは', sortkey2: 'しんえん')
