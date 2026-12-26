@@ -16,5 +16,14 @@
 require 'rails_helper'
 
 RSpec.describe NewsEntry do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe '.newest_first' do
+    it '公開日の新しい順。同じ公開日のものは、あとから書いたもの (id の大きいもの) が先' do
+      older = create(:news_entry, published_on: Date.new(2026, 5, 1))
+      same_day_first = create(:news_entry, published_on: Date.new(2026, 6, 1))
+      same_day_second = create(:news_entry, published_on: Date.new(2026, 6, 1))
+
+      expect(NewsEntry.where(id: [older, same_day_first, same_day_second]).newest_first)
+        .to eq([same_day_second, same_day_first, older])
+    end
+  end
 end
