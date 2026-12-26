@@ -163,6 +163,16 @@ RSpec.describe Work do
   end
 
   describe '.unpublished' do
+    it '入力取り消し(12)も作業中(unpublished)に含む (現行サイトが作業中の一覧に載せている)' do
+      work = create(:work, work_status_id: 12)
+      expect(Work.unpublished).to include(work)
+    end
+
+    it '非公開(2)は作業中に含まない' do
+      work = create(:work, work_status_id: 2)
+      expect(Work.unpublished).not_to include(work)
+    end
+
     it '公開保留(15)も作業中(unpublished)に含む' do
       work = create(:work, work_status_id: 15)
       expect(Work.unpublished).to include(work)
