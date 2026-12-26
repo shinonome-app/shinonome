@@ -75,5 +75,5 @@
       <% end %>
     </ul>
 
-      <%= render(Admin::SubmitComponent.new(form:, name: "resubmit", value: "再検索", options: { formaction: edit_admin_proofread_path(proofread_form.proofread), formmethod: :get })) %>
+      <%= render(Admin::SubmitComponent.new(form:, name: "resubmit", value: "再検索", options: { formaction: admin_proofread_worker_search_path(proofread_form.proofread) })) %>
     </div>

@@ -1,4 +1,4 @@
-<%= form_with(model: proofread_form, url: admin_proofread_path, method: :patch, data: { turbo: false }) do |form| %>
+<%= form_with(model: proofread_form, url: admin_proofread_path(proofread_form.proofread), method: :patch, data: { turbo: false }) do |form| %>
     <% work = proofread_form.work %>
     <% errors = proofread_form.errors %>
     <div class="py-4">
@@ -100,15 +100,15 @@
     <div class="py-4">
     <%= snm_headline h: 'h2' do %>校正者データ<% end %>
     <% if proofread_form.worker_id.present? %>
-    <%= render 'worker_show', proofread_form:, form:, errors: %>
+    <%= render 'admin/proofreads/worker_show', proofread_form:, form:, errors: %>
     <% else %>
-    <%= render 'worker_form', proofread_form:, form:, errors: %>
+    <%= render 'admin/proofreads/worker_form', proofread_form:, form:, errors: %>
     <% end %>
     </div>
 
     <div class="py-4">
       <%= snm_headline h: 'h2' do %>底本データ<% end %>
-      <%= render 'original_books_form', proofread_form:, form:, errors: %>
+      <%= render 'admin/proofreads/original_books_form', proofread_form:, form:, errors: %>
     </div>
 
     <div class="flex flex-row gap-4 py-8">

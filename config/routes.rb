@@ -124,6 +124,8 @@ Rails.application.routes.draw do
         get '/orders/new', to: 'proofreads/orders#new'
         post '/orders', to: 'proofreads/orders#create'
       end
+      # 耕作員の「再検索」。入力途中のフォーム全体を受けるので、URL に載らない PATCH にしている
+      resource :worker_search, only: %i[update], module: :proofreads
     end
     namespace :proofreads do
       resources :bulk_removes, only: %i[create]

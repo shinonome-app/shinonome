@@ -3,6 +3,8 @@
 module Admin
   # Web入力受付管理
   class ProofreadsController < Admin::ApplicationController
+    include ProofreadFormEditing
+
     # GET /admin/proofreads
     def index
       @proofreads = Proofread.includes(
@@ -36,36 +38,16 @@ module Admin
     end
 
     # GET /admin/proofreads/1/edit
+    #
+    # 保存済みの内容で編集画面を開く。入力途中の内容での「再検索」は
+    # Admin::Proofreads::WorkerSearchesController が受ける。
     def edit
       proofread = Proofread.find(params[:id])
+      redirect_unless_editable(proofread)
+      return if performed?
 
-      if proofread.ordered?
-        redirect_to admin_proofread_path(proofread)
-        return
-      end
-
-      if proofread.assigned? ## && proofread.non_ordered?
-        redirect_to orders_new_admin_proofread_path(proofread)
-        return
-      end
-
-      @proofread_form =
-        if params[:admin_proofread_form]
-          Admin::ProofreadForm.new(proofread_form_params, proofread:, current_admin_user:)
-        else
-          Admin::ProofreadForm.new(proofread:, current_admin_user:)
-        end
-
-      if params[:admin_proofread_form]
-        @proofread_form.worker_name = params[:admin_proofread_form][:worker_name]
-        @proofread_form.worker_kana = params[:admin_proofread_form][:worker_kana]
-        @proofread_form.email = params[:admin_proofread_form][:email]
-        @proofread_form.url = params[:admin_proofread_form][:url]
-      end
-
+      @proofread_form = Admin::ProofreadForm.new(proofread:, current_admin_user:)
       @worker, @worker_secret = @proofread_form.worker_and_worker_secret
-
-      # @searched_workers = @proofread_form.search_similar_workers
     end
 
     # PATCH/PUT /admin/proofreads/1
@@ -88,20 +70,6 @@ module Admin
       proofread.deleted_at = Time.zone.now
       proofread.save!
       redirect_to admin_proofreads_url, success: '削除しました.'
-    end
-
-    private
-
-    # Only allow a list of trusted parameters through.
-    def proofread_form_params
-      params.require(:admin_proofread_form).permit(:title, :title_kana, :subtitle, :subtitle_kana, :collection, :collection_kana,
-                                                   :original_title, :kana_type_id, :author_display_name,
-                                                   :work_id, :worker_id,
-                                                   :original_book_title, :publisher, :first_pubdate,
-                                                   :input_edition, :proof_edition,
-                                                   :original_book_title2, :publisher2, :first_pubdate2,
-                                                   :worker_name, :worker_kana,
-                                                   :email, :url)
     end
   end
 end
