@@ -23,7 +23,7 @@ gem 'railties', rails_version
 # gem 'sprockets-rails'
 
 # Use Puma as the app server
-gem 'puma', '~> 7.2', '>= 7.2.3'
+gem 'puma', '~> 8.2'
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 # gem 'jsbundling-rails'

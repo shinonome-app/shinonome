@@ -287,7 +287,7 @@ GEM
       rack
       railties (>= 7.0.0)
     public_suffix (7.1.0)
-    puma (7.2.3)
+    puma (8.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -505,7 +505,7 @@ DEPENDENCIES
   pagy (~> 9.0)
   pg
   propshaft
-  puma (~> 7.2, >= 7.2.3)
+  puma (~> 8.2)
   rack-mini-profiler
   rails-i18n
   railties (= 8.1.4.1)
