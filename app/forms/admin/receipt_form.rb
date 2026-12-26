@@ -138,29 +138,14 @@ module Admin
     end
 
     def search_similar_workers
-      if worker_name.present? || worker_kana.present?
-        Worker.where('name ~* ? or name_kana ~* ?', worker_name, worker_kana)
-      else
-        Worker.none
-      end
+      Worker.containing_any(name: worker_name, name_kana: worker_kana)
     end
 
+    # 姓か姓読みがあるときだけ探す。名と名読みは、あれば条件に加える
     def search_similar_people
-      if last_name.present? || last_name_kana.present?
-        where_str = 'last_name ~* ? or last_name_kana ~* ?'.dup
-        where_params = [last_name, last_name_kana]
-        if first_name.present?
-          where_str += ' or first_name ~* ?'
-          where_params << first_name
-        end
-        if first_name_kana.present?
-          where_str += ' or first_name_kana ~* ?'
-          where_params << first_name_kana
-        end
-        Person.where(where_str, *where_params)
-      else
-        Person.none
-      end
+      return Person.none if last_name.blank? && last_name_kana.blank?
+
+      Person.containing_any(last_name:, last_name_kana:, first_name:, first_name_kana:)
     end
 
     def check_warnings
