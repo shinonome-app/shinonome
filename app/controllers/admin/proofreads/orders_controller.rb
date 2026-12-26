@@ -24,6 +24,11 @@ module Admin
       rescue ::Admin::Proofreads::OrderForm::AlreadyOrderedError
         # 画面を開いた後で、別のリクエストが先に送付していた
         reject_ordered_response
+      rescue MailDeliverer::DeliveryError
+        # 送付は取り消されている。画面には DB の状態を出し直す
+        set_proofread
+        @order_form.errors.add(:base, 'メールを送信できなかったため、送付を取り消しました。時間をおいて、もう一度送付してください。')
+        render :new, status: :unprocessable_content
       end
 
       private

@@ -92,6 +92,29 @@ RSpec.describe Admin::Proofreads::OrdersController do
       end
     end
 
+    context 'メールサーバにつながらない場合' do
+      include_context 'when mail delivery fails'
+
+      it 'エラーを表示して送付を取り消し、あとでもう一度送付できる' do
+        original_status = work.work_status_id
+        post orders_admin_proofread_path(proofread.id), params: valid_params
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('メールを送信できなかったため、送付を取り消しました。')
+        expect(response.body).to include('テストメールメモ')
+        expect(proofread.reload).to be_non_ordered
+        expect(work.reload.work_status_id).to eq(original_status)
+
+        # メールサーバが復旧したあと
+        allow(AdminMailer).to receive(:order_proofread).and_call_original
+        post orders_admin_proofread_path(proofread.id), params: valid_params
+
+        expect(response).to redirect_to(admin_proofreads_path)
+        expect(proofread.reload).to be_ordered
+        expect(ActionMailer::Base.deliveries.size).to eq(1)
+      end
+    end
+
     context '校正者のメールアドレスが登録されていない場合' do
       before { worker.worker_secret.destroy! }
 

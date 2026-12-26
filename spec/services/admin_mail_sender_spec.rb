@@ -124,6 +124,21 @@ RSpec.describe AdminMailSender do
       end
     end
 
+    context 'メールサーバにつながらない場合' do
+      include_context 'when mail delivery fails'
+
+      let(:email) { 'test@example.com' }
+      let(:worker_id) { 12345 }
+
+      it 'sent? は false になり、送信の記録は残らない' do
+        expect { result }.not_to change(AdminMailSecret, :count)
+
+        expect(result.sent?).to eq false
+        expect(result.admin_mail_secret).not_to be_persisted
+        expect(result.admin_mail_secret.errors[:base]).to include(/メールサーバへの送信に失敗しました/)
+      end
+    end
+
     context 'メールアドレスも worker_id も存在しない場合' do
       let(:email) { nil }
       let(:worker_id) { nil }
