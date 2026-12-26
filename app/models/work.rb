@@ -160,8 +160,11 @@ class Work < ApplicationRecord
     save!
   end
 
+  # 最初の著者: 著者 (role 1) のうち、人物 ID が最小の人物。現行サイト (www.aozora.gr.jp) と同じ決め方で、
+  # 図書カードの URL (/cards/<最初の著者>/card<作品>.html) と、ファイルの置き場所 (card_person_id) を決める。
+  # komadome-rs の export の SQL も同じ規則 (その docs/sql.md の「著者」の定義)。変えるときは両方を変える。
   def first_author
-    work_people.where(role_id: 1).first&.person
+    work_people.where(role_id: 1).order(:person_id, :id).first&.person
   end
 
   def kana_type_name

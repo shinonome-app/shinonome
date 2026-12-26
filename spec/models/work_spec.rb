@@ -162,6 +162,30 @@ RSpec.describe Work do
     end
   end
 
+  describe '#first_author' do
+    it '著者のうち、人物 ID が最小の人物を返す (登録の順ではない)' do
+      work = create(:work)
+      older = create(:person)
+      newer = create(:person)
+      translator = create(:person)
+      create(:work_person, work:, person: newer, role_id: 1)
+      create(:work_person, work:, person: older, role_id: 1)
+      create(:work_person, work:, person: translator, role_id: 2)
+
+      expect(older.id).to be < newer.id
+      expect(work.first_author).to eq(older)
+      expect(work.card_person_id).to eq(format('%06d', older.id))
+    end
+
+    it '著者がいなければ nil (翻訳者だけの作品)' do
+      work = create(:work)
+      create(:work_person, work:, person: create(:person), role_id: 2)
+
+      expect(work.first_author).to be_nil
+      expect(work.card_person_id).to be_nil
+    end
+  end
+
   describe '.unpublished' do
     it '入力取り消し(12)も作業中(unpublished)に含む (現行サイトが作業中の一覧に載せている)' do
       work = create(:work, work_status_id: 12)
