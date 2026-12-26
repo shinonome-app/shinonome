@@ -162,6 +162,28 @@ RSpec.describe Work do
     end
   end
 
+  describe '#card_sites' do
+    it '作品のサイト (登録順) のあとに、作品の人物のサイトを、重複なく返す' do
+      work = create(:work)
+      author = create(:person)
+      translator = create(:person)
+      create(:work_person, work:, person: author, role_id: 1)
+      create(:work_person, work:, person: translator, role_id: 2)
+      translator_site, second_own, first_own = create_list(:site, 3)
+      create(:work_site, work:, site: first_own)
+      create(:work_site, work:, site: second_own)
+      create(:person_site, person: author, site: first_own)
+      create(:person_site, person: translator, site: translator_site)
+      create(:person_site, person: create(:person), site: create(:site))
+
+      expect(work.card_sites).to eq([first_own, second_own, translator_site])
+    end
+
+    it 'サイトがなければ空' do
+      expect(create(:work, :with_person).card_sites).to eq([])
+    end
+  end
+
   describe '#html_workfiles' do
     it 'HTML と XHTML のファイルを、種別、id の順で返す (テキストは含まない)' do
       work = create(:work, :with_person)

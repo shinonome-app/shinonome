@@ -218,6 +218,17 @@ class Work < ApplicationRecord
     "https://www.aozora.gr.jp/cards/#{card_person_id}/card#{id}.html"
   end
 
+  # 図書カードに載せる関連サイト。現行サイトと同じく、作品の関連サイトに、作品の人物 (役割を問わない) の
+  # 関連サイトを加える。同じサイトは 1 回だけ。並びは、作品のサイト (登録順) のあとに、人物のサイト (登録順)。
+  # komadome-rs の export (cards_work_sites.sql) と同じ規則。変えるときは両方を変える。
+  def card_sites
+    own = sites.order('work_sites.id').to_a
+    of_people = Site.joins(:person_sites)
+                    .where(person_sites: { person_id: work_people.select(:person_id) })
+                    .order('person_sites.id').to_a
+    (own + of_people).uniq
+  end
+
   def xhtml_link
     workfiles.find { |workfile| workfile.html? }
   end

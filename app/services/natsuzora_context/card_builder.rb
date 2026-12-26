@@ -160,7 +160,7 @@ module NatsuzoraContext
     end
 
     def build_sites
-      @work.sites.map do |s|
+      @work.card_sites.map do |s|
         { 'name' => s.name.to_s, 'url' => s.url.to_s }
       end
     end
