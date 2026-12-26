@@ -145,8 +145,27 @@ class Workfile < ApplicationRecord
     compresstype&.zip?
   end
 
+  # 公開サイトでのファイル名。昔に登録されたファイルは filename が空で、現行サイト (www.aozora.gr.jp) は、
+  # 作品 ID と、ファイル種別・圧縮形式の拡張子から名前を決める:
+  #   ルビありテキスト (rtxt): <作品>_ruby.<圧縮>、圧縮なしなら <作品>_ruby.txt
+  #   それ以外:               <作品>_<種別>.<圧縮>、圧縮なしなら <作品>.<種別>
+  # komadome-rs (generator/site_paths.rs の workfile_name) と同じ規則。変えるときは両方を変える。
   def filename_to_download
-    filename.presence || "#{work.id}.#{filetype&.extension}"
+    return filename if filename.present?
+
+    file_ext = filetype&.extension.presence
+    return nil if file_ext.nil?
+
+    archive_ext = compresstype&.extension.presence
+    archive_ext = nil if archive_ext == 'none'
+
+    if file_ext == 'rtxt'
+      "#{work_id}_ruby.#{archive_ext || 'txt'}"
+    elsif archive_ext
+      "#{work_id}_#{file_ext}.#{archive_ext}"
+    else
+      "#{work_id}.#{file_ext}"
+    end
   end
 
   def using_ruby?
@@ -252,8 +271,9 @@ class Workfile < ApplicationRecord
     url.presence || (Rails.application.config.x.main_site_url + download_path)
   end
 
+  # 公開サイトでのファイルのパス。名前の登録されていないファイルは、現行サイトと同じ名前を補う (filename_to_download)。
   def download_path
-    "/cards/#{work.card_person_id}/files/#{filename}"
+    "/cards/#{work.card_person_id}/files/#{filename_to_download}"
   end
 
   private
