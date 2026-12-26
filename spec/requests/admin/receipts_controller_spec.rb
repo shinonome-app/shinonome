@@ -100,6 +100,72 @@ RSpec.describe Admin::ReceiptsController do
         expect(response.body).to include('更新しました')
         expect(receipt.reload.title).to eq('更新されたタイトル')
       end
+
+      it '「入力のお願い」メールを、CC なしで入力者に送る' do
+        perform_enqueued_jobs do
+          patch admin_receipt_path(receipt.id), params: valid_params
+        end
+
+        expect(ActionMailer::Base.deliveries.size).to eq(1)
+        mail = ActionMailer::Base.deliveries.last
+        expect(mail.to).to eq([worker.worker_secret.email])
+        expect(mail.cc).to be_nil
+      end
+    end
+
+    context '「メールを送信しない」にチェックした場合' do
+      it '更新は成功するが、メールは送らない' do
+        params = { receipt: valid_params[:receipt].merge(no_send_mail: 1) }
+        perform_enqueued_jobs do
+          patch admin_receipt_path(receipt.id), params:
+        end
+
+        expect(response).to redirect_to(admin_receipt_path(receipt.id))
+        expect(receipt.reload.title).to eq('更新されたタイトル')
+        expect(ActionMailer::Base.deliveries.size).to eq(0)
+      end
+    end
+
+    context '入力者のメールアドレスが登録されていない場合' do
+      before { worker.worker_secret.destroy! }
+
+      it 'エラーになり、受付は登録されず、メールも送らない' do
+        perform_enqueued_jobs do
+          patch admin_receipt_path(receipt.id), params: valid_params
+        end
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('入力者のメールアドレスが登録されていないため')
+        expect(receipt.reload).to be_non_ordered
+        expect(receipt.title).to eq('未発注タイトル')
+        expect(ActionMailer::Base.deliveries.size).to eq(0)
+      end
+
+      # 受付の email は耕作員のメールアドレスで上書きされ、空にはできないため
+      it '「メールを送信しない」にチェックしても登録できない' do
+        params = { receipt: valid_params[:receipt].merge(no_send_mail: 1) }
+        patch admin_receipt_path(receipt.id), params: params
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('入力者のメールアドレスが登録されていないため')
+        expect(receipt.reload).to be_non_ordered
+      end
+    end
+
+    context '「青空文庫にCCする」にチェックした場合' do
+      include_context 'with reception email'
+
+      it '青空文庫に CC して送る' do
+        params = { receipt: valid_params[:receipt].merge(no_send_mail: 0, cc_flag: 1) }
+        perform_enqueued_jobs do
+          patch admin_receipt_path(receipt.id), params:
+        end
+
+        expect(ActionMailer::Base.deliveries.size).to eq(1)
+        mail = ActionMailer::Base.deliveries.last
+        expect(mail.to).to eq([worker.worker_secret.email])
+        expect(mail.cc).to eq([reception_email])
+      end
     end
 
     context '無効なパラメータの場合' do

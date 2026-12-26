@@ -23,6 +23,16 @@ RSpec.describe Admin::Proofreads::OrdersController do
     end
   end
 
+  describe 'GET #new（校正者のメールアドレスが登録されていない場合）' do
+    before { worker.worker_secret.destroy! }
+
+    it '発注画面は表示される' do
+      get orders_new_admin_proofread_path(proofread.id)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('ファイルの送付')
+    end
+  end
+
   describe 'POST /admin/proofreads/orders' do
     let(:valid_params) do
       {
@@ -53,6 +63,39 @@ RSpec.describe Admin::Proofreads::OrdersController do
         expect(response.body).to include('送信しました.')
 
         expect(ActionMailer::Base.deliveries.size).to eq(1)
+        expect(ActionMailer::Base.deliveries.last.cc).to be_nil
+      end
+    end
+
+    context '校正者のメールアドレスが登録されていない場合' do
+      before { worker.worker_secret.destroy! }
+
+      it 'エラーになり、発注済みにならず、メールも送らない' do
+        perform_enqueued_jobs do
+          post orders_admin_proofread_path(proofread.id), params: valid_params
+        end
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('校正者のメールアドレスが登録されていないため')
+        expect(response.body).to include('テストメールメモ')
+        expect(proofread.reload).not_to be_ordered
+        expect(ActionMailer::Base.deliveries.size).to eq(0)
+      end
+    end
+
+    context '「青空文庫にCCする」にチェックした場合' do
+      include_context 'with reception email'
+
+      it '青空文庫に CC して送る' do
+        params = { proofread: valid_params[:proofread].merge(cc_flag: 'cc_reception') }
+        perform_enqueued_jobs do
+          post orders_admin_proofread_path(proofread.id), params:
+        end
+
+        expect(ActionMailer::Base.deliveries.size).to eq(1)
+        mail = ActionMailer::Base.deliveries.last
+        expect(mail.to).to eq([worker.worker_secret.email])
+        expect(mail.cc).to eq([reception_email])
       end
     end
   end

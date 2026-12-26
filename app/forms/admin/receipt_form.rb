@@ -76,6 +76,7 @@ module Admin
     validates :copyright_flag, inclusion: { in: [true, false] }
 
     validate :email_is_valid
+    validate :worker_email_registered
 
     delegate :persisted?, to: :receipt
     delegate :kana_type_name, to: :receipt
@@ -91,6 +92,16 @@ module Admin
 
     def email_is_valid
       errors.add(:email, :blank) if worker_id.blank? && email.blank?
+    end
+
+    # 登録済みの耕作員を入力者にするには、その耕作員のメールアドレスが要る。
+    # 「入力のお願い」メールの宛先になり、受付の email にも入る（save を参照）。
+    def worker_email_registered
+      return unless worker_id.present? && worker_id >= 0
+      return if Worker.find_by(id: worker_id)&.worker_secret&.email.present?
+
+      errors.add(:base, '入力者のメールアドレスが登録されていないため、登録できません。' \
+                        '先に耕作員のメールアドレスを登録してください。')
     end
 
     def save
@@ -118,6 +129,16 @@ module Admin
 
     def to_model
       receipt
+    end
+
+    # 「入力のお願い」メールを送るか
+    def send_mail?
+      no_send_mail != 1
+    end
+
+    # 「入力のお願い」メールを青空文庫に CC するか
+    def cc_reception?
+      cc_flag == 1
     end
 
     def search_similar_workers

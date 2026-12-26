@@ -57,7 +57,7 @@ module Admin
         current_admin_user:
       )
       if @receipt_form.save
-        ReceiptOrderSender.new.send(receipt: @receipt_form.receipt)
+        ReceiptOrderSender.new.send(receipt: @receipt_form.receipt, cc: @receipt_form.cc_reception?) if @receipt_form.send_mail?
         redirect_to [:admin, @receipt_form], success: '更新しました.'
       else
         flash.now[:alert] = '入力エラーがあります'

@@ -12,6 +12,7 @@ module Admin
 
       attribute :work_id, :integer
       attribute :mail_memo, :string
+      attribute :cc_flag, :string
 
       validates :work_id, presence: true
       validates :mail_memo, presence: true
@@ -29,7 +30,21 @@ module Admin
           work.work_status_id = 9
           work.save!
         end
-        ProofreadOrderSender.new.send(proofread:, mail_memo:)
+        ProofreadOrderSender.new.send(proofread:, mail_memo:, cc: cc_reception?)
+      end
+
+      # 発注メールを送れるか。送れないときは errors に理由を入れる
+      def sendable?
+        return true if proofread.worker&.worker_secret&.email.present?
+
+        errors.add(:base, '校正者のメールアドレスが登録されていないため、メールを送れません。' \
+                          '耕作員にメールアドレスを登録してから送付してください。')
+        false
+      end
+
+      # 発注メールを青空文庫に CC するか
+      def cc_reception?
+        cc_flag == 'cc_reception'
       end
 
       private

@@ -232,6 +232,9 @@
     </table>
 
     <div class="my-5">
+      <% if errors[:base].any? %>
+      <%= tag.div errors[:base].join(', '), class: "mb-2 text-sm text-red-500" %>
+      <% end %>
       <%= render(Admin::SnmCheckboxComponent.new(form:, name: :no_send_mail, label: "「入力のお願い」メールを送信しない。", checked_value: 1, unchecked_value: 0, errors:)) %>
       <%= render(Admin::SnmCheckboxComponent.new(form:, name: :cc_flag, label: "青空文庫にCCする", checked_value: 1, unchecked_value: 0, errors:)) %>
     </div>

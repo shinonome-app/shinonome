@@ -20,11 +20,11 @@
       </tr>
       <tr>
         <th>e-mail</th>
-        <td><%= worker_secret.email %></td>
+        <td><%= worker_secret&.email %></td>
       </tr>
       <tr>
         <th>ホームページ</th>
-        <td><%= worker_secret.url %></td>
+        <td><%= worker_secret&.url %></td>
       </tr>
     </table>
 
@@ -113,12 +113,12 @@
     <table class="w-full">
       <tr>
         <th>校正者へのメッセージ</th>
-        <td><%= form.text_area :mail_memo, class: "w-full p-1" %></td>
+        <td><%= form.text_area :mail_memo, value: order_form.mail_memo, class: "w-full p-1" %></td>
       </tr>
     </table>
 
     <div class="w-full">
-      <%= form.check_box :cc_flag, {}, "cc_reception", "not_cc" %>
+      <%= form.check_box :cc_flag, { checked: order_form.cc_reception? }, "cc_reception", "not_cc" %>
       <%= form.label :cc_flag, "青空文庫にCCする" %>
     </div>
 
