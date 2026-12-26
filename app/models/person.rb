@@ -76,15 +76,20 @@ class Person < ApplicationRecord
   # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:
   # sortkey、姓読み、sortkey2、名読み、姓、名。最後は id で決める。
   # komadome-rs の export の SQL (person_indexes.sql など) と同じ規則。変えるときは両方を変える。
+  # 文字列は、DB のロケールによらず、文字コードの順に並べる (COLLATE "C"。Work.in_reading_order と同じ理由)。
   scope :in_reading_order, lambda {
-    order(:sortkey, :last_name_kana, :sortkey2, :first_name_kana, :last_name, :first_name, :id)
+    order(Arel.sql('people.sortkey COLLATE "C", people.last_name_kana COLLATE "C", ' \
+                   'people.sortkey2 COLLATE "C", people.first_name_kana COLLATE "C", ' \
+                   'people.last_name COLLATE "C", people.first_name COLLATE "C", people.id'))
   }
 
   # 非公開作品を持つ人物をカナ先頭でフィルタし、読みの順 (in_reading_order) で返す。
   # komadome の作家別索引 (作業中) で利用。
+  # 人物は 1 回だけ返す。作品との結合と DISTINCT ではなく、副問い合わせで絞る
+  # (DISTINCT は、並び順に使う式 (COLLATE を付けた列) が SELECT にないと使えない)。
   scope :with_unpublished_works_by_kana, lambda { |char|
     with_name_firstchar(char)
-      .joins(:works).merge(Work.unpublished).distinct
+      .where(id: WorkPerson.where(work_id: Work.unpublished.select(:id)).select(:person_id))
       .in_reading_order
   }
 

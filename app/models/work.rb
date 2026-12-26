@@ -84,8 +84,12 @@ class Work < ApplicationRecord
   # 一覧での並び順。現行サイト (www.aozora.gr.jp) と同じ、読みの順:
   # sortkey、作品名読み、副題読み (副題読みのないものが先)。最後は id で決める。
   # komadome-rs の export の SQL (work_indexes.sql など) と同じ規則。変えるときは両方を変える。
+  # 文字列は、DB のロケールによらず、文字コードの順に並べる (COLLATE "C")。本番の DB は LOCALE 'C' で、
+  # 現行サイトと並びが合うことを確かめたのもこの順。付けないと、ロケールの違う DB (CI の Postgres、
+  # db:create で作った DB) では、濁音、カタカナ、記号で始まる読みの位置が変わる。
   scope :in_reading_order, lambda {
-    order(:sortkey, :title_kana, arel_table[:subtitle_kana].asc.nulls_first, :id)
+    order(Arel.sql('works.sortkey COLLATE "C", works.title_kana COLLATE "C", ' \
+                   'works.subtitle_kana COLLATE "C" NULLS FIRST, works.id'))
   }
 
   scope :without_authors, lambda {

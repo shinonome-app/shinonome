@@ -57,6 +57,14 @@ RSpec.describe Person do
       expect(Person.where(id: [iba, iha]).in_reading_order).to eq([iha, iba])
     end
 
+    it 'DB のロケールによらず、文字コードの順に並べる (ひらがな、カタカナの順)' do
+      katakana = create(:person, sortkey: 'アンデルセン')
+      later = create(:person, sortkey: 'はやし')
+      first = create(:person, sortkey: 'あくたかわ')
+
+      expect(Person.where(id: [katakana, later, first]).in_reading_order).to eq([first, later, katakana])
+    end
+
     it '読みがすべて同じ人物は、姓、名、id の順に並べる' do
       reading = { last_name_kana: 'いとう', sortkey: 'いとう', first_name: '六郎', first_name_kana: 'ろくろう', sortkey2: 'ろくろう' }
       ito_fuji = create(:person, last_name: '伊藤', **reading)
