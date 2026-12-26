@@ -33,6 +33,8 @@ module NatsuzoraContext
         'collection_kana' => @work.collection_kana.to_s,
         'kana_type' => @work.kana_type&.name.to_s,
         'started_on' => @work.started_on.to_s,
+        # 備考のない作品 (NULL か空文字列) は、図書カードに備考の欄を出さない (komadome-rs の has_note と同じ)
+        'has_note' => !@work.note.to_s.empty?,
         'note' => @work.note_without_link_tag.to_s,
         'first_appearance' => @work.first_appearance.to_s,
         'description' => nl2br(@work.description.to_s),
