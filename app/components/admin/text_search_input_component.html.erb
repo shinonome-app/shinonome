@@ -1,5 +1,5 @@
   <div class="mb-2 w-full">
-    <%= @form.label @name, @label.to_s, class: "inline-block text-sm #{@label.blank? ? 'hidden' : ''}" %>
+    <%= @form.label @name, @label.to_s, class: "inline-block text-sm #{'hidden' if @label.blank?}" %>
     <%= text_field_tag @name, @value, autocomplete: :on, class: input_form_class %>
     <div class="text-xs text-red-500 <%= @error.present? ? '' : 'hidden' %> required:block"><%= @error %></div>
   </div>
