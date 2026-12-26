@@ -62,7 +62,8 @@ module NatsuzoraContext
           'role_id' => role_wp&.role_id,
           'kana_type' => work.kana_type&.name.to_s,
           'card_person_id' => card_person_id,
-          'work_people' => work.work_people.map do |wp|
+          # 人物 ID の順 (komadome-rs の person_pages_work_people.sql と同じ)
+          'work_people' => work.work_people.sort_by { |wp| [wp.person_id, wp.id] }.map do |wp|
             {
               'person_id' => wp.person_id,
               'name' => wp.person.name,
