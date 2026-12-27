@@ -11,7 +11,6 @@
     <meta property="og:title" content="{[ og_title ]}">
     <meta name="twitter:card" content="summary">
     <link rel="stylesheet" href="/assets/tailwind.css" />
-<link rel="stylesheet" href="/assets/inter-font.css" />
   </head>
 
   <body class="{[ bgcolor ]}">
