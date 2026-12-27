@@ -1,0 +1,10 @@
+<div class="w-full">
+  <%= snm_headline h: 'h1' do %>操作の記録<% end %>
+
+  <p class="text-sm mb-3">ログインとログアウト、管理者の追加・変更・削除、トップページの公開、サイトの再生成の要求を記録しています。</p>
+
+  <%= render(Admin::OperationLogsTableComponent.new(operation_logs: @operation_logs)) %>
+  <div class="py-2">
+  <%== pagy_snm_nav(@pagy) %>
+  </div>
+</div>

@@ -12,7 +12,10 @@ module Admin
         # 公開前に natsuzora フラグメントとして描画できることを検証する
         NatsuzoraContext::TopBuilder.new.build(editable_content_source: value)
 
-        if @editable_content.save
+        saved = EditableContent.transaction do
+          @editable_content.save && record_operation('top_page_publish', detail: "版 ID: #{@editable_content.id}")
+        end
+        if saved
           redirect_to edit_admin_top_page_content_path, success: 'トップページを公開しました。'
         else
           load_content
@@ -25,7 +28,13 @@ module Admin
       end
 
       def destroy
-        published_content&.destroy
+        content = published_content
+        if content
+          EditableContent.transaction do
+            content.destroy!
+            record_operation('top_page_unpublish', detail: "版 ID: #{content.id}")
+          end
+        end
         redirect_to edit_admin_top_page_content_path, success: 'トップページの公開を解除しました。'
       end
     end

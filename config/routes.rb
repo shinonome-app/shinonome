@@ -40,6 +40,8 @@ Rails.application.routes.draw do
       resources :others, only: %i[index create edit update destroy]
     end
 
+    resources :operation_logs, only: %i[index]
+
     resources :news_entries
 
     namespace :people do
