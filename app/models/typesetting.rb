@@ -29,13 +29,19 @@ class Typesetting < ApplicationRecord
 
   validates :original_filename, presence: true
 
+  after_destroy_commit :remove_files
+
+  def self.base_dir
+    Rails.root.join('data/typesettings')
+  end
+
   def file_path
-    Rails.root.join('data', 'typesettings', created_date_path, "file_#{id}.html")
+    self.class.base_dir.join(created_date_path, "file_#{id}.html")
   end
 
   # 正規化済み (Shift_JIS + CR+LF) 入力ファイルの保存先
   def source_path
-    Rails.root.join('data', 'typesettings', created_date_path, "source_#{id}.txt")
+    self.class.base_dir.join(created_date_path, "source_#{id}.txt")
   end
 
   def result_filename
@@ -52,5 +58,11 @@ class Typesetting < ApplicationRecord
 
   def created_date_path
     created_at.strftime('%Y%m%d')
+  end
+
+  private
+
+  def remove_files
+    FileUtils.rm_f([file_path, source_path])
   end
 end
