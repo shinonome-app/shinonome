@@ -21,6 +21,36 @@ RSpec.describe Admin::TopPageContentsController do
         expect(response).to have_http_status(:success)
         expect(response.body).to include('トップページHTML編集')
       end
+
+      describe '本文の欄に出す内容' do
+        before { EditableContent.delete_all }
+
+        def save_content(status, value, created_at)
+          create(:editable_content, area_name: 'top', key: 'main', status:, value:, created_at:)
+        end
+
+        def textarea_value
+          Capybara.string(response.body).find('textarea[name="editable_content[value]"]').value
+        end
+
+        it '古い下書きが残っていても、あとから公開したものを出す' do
+          save_content('draft', '<p>old draft</p>', 2.days.ago)
+          save_content('published', '<p>published later</p>', 1.day.ago)
+
+          get '/admin/top_page_content/edit'
+
+          expect(textarea_value.strip).to eq('<p>published later</p>')
+        end
+
+        it '公開したあとで下書きを保存していれば、その下書きを出す' do
+          save_content('published', '<p>published</p>', 2.days.ago)
+          save_content('draft', '<p>newer draft</p>', 1.day.ago)
+
+          get '/admin/top_page_content/edit'
+
+          expect(textarea_value.strip).to eq('<p>newer draft</p>')
+        end
+      end
     end
   end
 
