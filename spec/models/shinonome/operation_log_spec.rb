@@ -1,5 +1,22 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: operation_logs
+#
+#  id         :bigint           not null, primary key
+#  action     :string           not null
+#  detail     :text
+#  remote_ip  :string
+#  user_email :string
+#  created_at :datetime         not null
+#  user_id    :bigint
+#
+# Indexes
+#
+#  index_operation_logs_on_created_at  (created_at)
+#  index_operation_logs_on_user_id     (user_id)
+#
 require 'rails_helper'
 
 RSpec.describe Shinonome::OperationLog do
