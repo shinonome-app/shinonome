@@ -29,6 +29,12 @@ module Admin
         return
       end
 
+      if textfile.size > Typesetting::MAX_SOURCE_SIZE
+        flash.now[:alert] = "ファイルが大きすぎます（#{Typesetting::MAX_SOURCE_SIZE / 1.megabyte}MB まで）"
+        render :new, status: :unprocessable_content
+        return
+      end
+
       @typesetting.user = current_admin_user
       @typesetting.original_filename = textfile.original_filename
 

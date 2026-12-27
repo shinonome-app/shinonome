@@ -29,6 +29,9 @@ class Typesetting < ApplicationRecord
 
   validates :original_filename, presence: true
 
+  # 変換するテキストの大きさの上限。変換のときに全体をメモリに読み込むので、青空文庫のテキストとして十分な大きさにとどめる
+  MAX_SOURCE_SIZE = 20.megabytes
+
   after_destroy_commit :remove_files
 
   def self.base_dir

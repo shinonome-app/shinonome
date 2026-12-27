@@ -116,6 +116,17 @@ RSpec.describe Admin::WorkfilesController do
           skip 'Conversion failure testing requires aozora2html implementation'
         end
 
+        it 'rejects a file larger than the limit and shows the reason on the form' do
+          stub_const('Workfile::MAX_FILE_SIZE', 10)
+
+          expect do
+            post admin_work_workfiles_url(work), params: { workfile: filesystem_attributes }
+          end.not_to change(Workfile, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include('大きすぎます')
+        end
+
         it 'handles filesystem save errors gracefully' do
           # Mock filesystem save to fail
           allow_any_instance_of(Workfile::Filesystem).to receive(:save).and_raise(StandardError, 'Disk full')
@@ -144,6 +155,16 @@ RSpec.describe Admin::WorkfilesController do
           existing_workfile.reload
           expect(existing_workfile.workfile_secret.memo).to eq('updated memo')
           expect(response).to redirect_to(admin_work_url(work))
+        end
+
+        it 'rejects a new file larger than the limit and shows the reason on the form' do
+          stub_const('Workfile::MAX_FILE_SIZE', 10)
+
+          patch admin_work_workfile_url(work, existing_workfile), params: { workfile: { workdata: fixture_file_upload('zip/sample.zip') } }
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include('大きすぎます')
+          expect(existing_workfile.reload.filesystem.exists?).to be false
         end
 
         it 'updates workfile with new file' do

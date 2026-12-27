@@ -8,6 +8,8 @@ class WorkfileCreator
     return Result.failure(nil, 'ファイルが選択されていません', :no_file) unless uploaded_file
 
     workfile = Workfile.new(workfile_params)
+    return too_large_failure(workfile) if too_large?(uploaded_file)
+
     # at first, use original filename
     workfile.filename = uploaded_file.original_filename
 
@@ -50,6 +52,8 @@ class WorkfileCreator
 
     # generate_filename が新しい種別を参照できるよう、先に属性を反映する
     workfile.assign_attributes(workfile_params)
+    return too_large_failure(workfile) if too_large?(uploaded_file)
+
     workfile.filename = uploaded_file.original_filename
     increment_revision_count(workfile)
 
@@ -79,6 +83,16 @@ class WorkfileCreator
       rollback_file(workfile, old_file_path, backup_path)
       Result.failure(workfile, "ファイル更新に失敗しました: #{e.message}", :file_update_error)
     end
+  end
+
+  # 上限を超えるファイルは、保存する前に断る
+  def too_large?(uploaded_file)
+    uploaded_file.size > Workfile::MAX_FILE_SIZE
+  end
+
+  def too_large_failure(workfile)
+    workfile.errors.add(:workdata, "が大きすぎます（#{Workfile::MAX_FILE_SIZE / 1.megabyte}MB まで）")
+    Result.failure(workfile, 'ファイルが大きすぎます', :validation_error)
   end
 
   # 画面で修正回数を書き換えていた場合は、入力された値をそのまま使う

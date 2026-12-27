@@ -89,6 +89,28 @@ RSpec.describe WorkfileCreator do
       end
     end
 
+    context 'with a file larger than the limit' do
+      before { stub_const('Workfile::MAX_FILE_SIZE', uploaded_file.size - 1) }
+
+      it 'returns failure result without saving the workfile or the file' do
+        result = nil
+        expect { result = service.create(valid_params, uploaded_file) }.not_to change(Workfile, :count)
+
+        expect(result).to be_failure
+        expect(result.validation_error?).to be true
+        expect(result.workfile.errors[:workdata]).to include(a_string_matching(/大きすぎます/))
+      end
+
+      it 'accepts a file of exactly the limit' do
+        stub_const('Workfile::MAX_FILE_SIZE', uploaded_file.size)
+
+        result = service.create(valid_params, uploaded_file)
+
+        expect(result).to be_success
+        result.workfile.filesystem.delete
+      end
+    end
+
     context 'with invalid parameters' do
       let(:invalid_params) { valid_params.merge(filetype_id: nil) }
 
@@ -140,6 +162,17 @@ RSpec.describe WorkfileCreator do
 
       after do
         workfile.filesystem.delete if workfile.filesystem.exists?
+      end
+
+      it 'rejects a file larger than the limit and keeps the current file' do
+        stub_const('Workfile::MAX_FILE_SIZE', new_uploaded_file.size - 1)
+
+        result = service.update(workfile, { charset_id: charset.id }, new_uploaded_file)
+
+        expect(result).to be_failure
+        expect(result.workfile.errors[:workdata]).to include(a_string_matching(/大きすぎます/))
+        expect(workfile.reload.filename).to eq('original.zip')
+        expect(workfile.filesystem.read).to eq('test content')
       end
 
       it 'updates workfile and file successfully' do

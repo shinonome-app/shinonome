@@ -86,6 +86,10 @@ class Workfile < ApplicationRecord
   # ファイル名に使用可能な文字：英数字、ハイフン、アンダースコア、ドットのみ。
   # `.` や `..` にならないよう先頭は英数字に限る（DB の CHECK 制約 workfiles_filename_format と同じ条件）
   FILENAME_FORMAT = /\A[a-zA-Z0-9][a-zA-Z0-9\-_.]*\z/
+
+  # アップロードを受け付けるファイルの大きさの上限。
+  # 登録済みのファイルは最大でも 50MB 弱（画像を含む zip）なので、その倍をとる
+  MAX_FILE_SIZE = 100.megabytes
   validates :filename, format: { with: FILENAME_FORMAT }, allow_blank: true
 
   def self.parse(url, validate: true)
@@ -201,43 +205,6 @@ class Workfile < ApplicationRecord
     return unless defined?(ActiveStorage) && respond_to?(:workdata)
 
     workdata.purge if workdata.attached?
-  end
-
-  def uncompressed_workdata
-    return nil if compresstype.blank?
-
-    content = filesystem.read
-    return content unless compressed?
-
-    raise 'サポートしていない圧縮形式です' if compresstype.lha? || compresstype.sit?
-
-    if compresstype.zip?
-      unzip_filesystem_data
-    elsif compresstype.gzip?
-      gunzip_filesystem_data
-    else
-      raise 'サポートしていない圧縮形式です'
-    end
-  end
-
-  def unzip_filesystem_data
-    return nil unless filesystem.exists?
-
-    Zip::File.open(filesystem.path) do |zip|
-      zip.each do |entry|
-        return entry.get_input_stream.read if entry.name =~ /\.txt\z/
-      end
-    end
-  end
-
-  def gunzip_filesystem_data
-    return nil unless filesystem.exists?
-
-    File.open(filesystem.path, 'rb') do |file|
-      Zlib::GzipReader.open(file) do |gz|
-        return gz.read
-      end
-    end
   end
 
   def generate_filename

@@ -84,6 +84,18 @@ RSpec.describe Admin::TypesettingsController do
       expect(response.body).to include('変換できない文字')
     end
 
+    it '上限を超える大きさのファイルは変換せず、メッセージを出してnewを再表示する' do
+      stub_const('Typesetting::MAX_SOURCE_SIZE', 10)
+
+      expect do
+        post admin_typesettings_url,
+             params: { typesetting: { comment: '', textfile: upload("見出し\r\n\r\n本文です。\r\n".encode('Shift_JIS')) } }
+      end.not_to change(Typesetting, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('ファイルが大きすぎます')
+    end
+
     it 'ファイル未指定の場合はnewを再表示する' do
       post admin_typesettings_url, params: { typesetting: { comment: '' } }
 
