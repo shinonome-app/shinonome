@@ -375,4 +375,56 @@ RSpec.describe Admin::SessionsController do
       expect(user.reload.session_token).to eq(token)
     end
   end
+
+  describe 'ログインからの期限' do
+    # 11時間おきに操作を続ける（タイムアウトにはならない）
+    def keep_using(from:, hours:)
+      (11..hours).step(11) do |elapsed|
+        travel_to(from + elapsed.hours) do
+          get admin_works_path
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+
+    it '操作を続けていても、ログインから 7日を過ぎるとログアウトされる' do
+      signed_in_at = Time.current
+      idp_sign_in
+      keep_using(from: signed_in_at, hours: 165)
+
+      travel_to(signed_in_at + 7.days + 1.minute) do
+        get admin_works_path
+        expect(response).to redirect_to(admin_sign_in_path)
+        follow_redirect!
+        expect(response.body).to include('ログインから一定の期間が過ぎたため、ログアウトしました')
+
+        # 何度開き直しても、ログインするまでは入れない
+        get admin_works_path
+        expect(response).to redirect_to(admin_sign_in_path)
+      end
+    end
+
+    it 'ログインし直すと、そこから 7日に延びる' do
+      signed_in_at = Time.current
+      idp_sign_in
+      travel_to(signed_in_at + 6.days + 20.hours) { idp_sign_in }
+
+      travel_to(signed_in_at + 7.days + 1.hour) do
+        get admin_works_path
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it '期限切れでは session_token を更新しない（ほかの端末を巻き込まない）' do
+      signed_in_at = Time.current
+      idp_sign_in
+      token = user.reload.session_token
+      keep_using(from: signed_in_at, hours: 165)
+
+      travel_to(signed_in_at + 7.days + 1.minute) { get admin_works_path }
+
+      expect(token).to be_present
+      expect(user.reload.session_token).to eq(token)
+    end
+  end
 end

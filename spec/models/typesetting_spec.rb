@@ -26,5 +26,24 @@
 require 'rails_helper'
 
 RSpec.describe Typesetting do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe '削除' do
+    let(:typesetting) { Typesetting.create!(user: create(:user), original_filename: 'sample.txt') }
+
+    after { FileUtils.rm_f([typesetting.file_path, typesetting.source_path]) }
+
+    it '変換結果と入力のファイルも消す' do
+      FileUtils.mkdir_p(typesetting.file_path.dirname)
+      File.binwrite(typesetting.file_path, '<html></html>')
+      File.binwrite(typesetting.source_path, 'text')
+
+      typesetting.destroy!
+
+      expect(typesetting.file_path).not_to exist
+      expect(typesetting.source_path).not_to exist
+    end
+
+    it 'ファイルがなくても削除できる' do
+      expect { typesetting.destroy! }.not_to raise_error
+    end
+  end
 end
