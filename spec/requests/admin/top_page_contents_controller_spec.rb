@@ -73,15 +73,34 @@ RSpec.describe Admin::TopPageContentsController do
           expect(page.all('tbody tr').map { |row| row.has_text?('公開中') }).to eq([true, false])
         end
 
-        it '下書きがあれば、公開版との差分を見るリンクを出す' do
-          published = save_content('published', '<p>current</p>', 2.days.ago)
-          draft = save_content('draft', '<p>next</p>', 1.day.ago)
+        def draft_line
+          Capybara.string(response.body).find('p', text: /\A\s*下書き:/).text.squish
+        end
+
+        it '下書きの日時は、公開版よりあとに保存した下書きがあるときだけ出す' do
+          save_content('published', '<p>published</p>', 2.days.ago)
+          draft = save_content('draft', '<p>newer draft</p>', 1.day.ago)
 
           get '/admin/top_page_content/edit'
 
-          page = Capybara.string(response.body)
-          expect(page).to have_link('公開版との差分表示', href: "/admin/top_page_content/versions/#{draft.id}?base=published")
-          expect(page).to have_link('内容を見る', href: "/admin/top_page_content/versions/#{published.id}")
+          expect(draft_line).to eq("下書き: #{draft.created_at.strftime('%Y-%m-%d %H:%M')}")
+        end
+
+        it '公開版より古い下書きしかなければ、日時は出さない' do
+          save_content('draft', '<p>old draft</p>', 2.days.ago)
+          save_content('published', '<p>published later</p>', 1.day.ago)
+
+          get '/admin/top_page_content/edit'
+
+          expect(draft_line).to eq('下書き: 公開版より新しい下書きはなし')
+        end
+
+        it '下書きが 1 つもなくても、同じ表示にする' do
+          save_content('published', '<p>published</p>', 1.day.ago)
+
+          get '/admin/top_page_content/edit'
+
+          expect(draft_line).to eq('下書き: 公開版より新しい下書きはなし')
         end
 
         it '公開したあとで下書きを保存していれば、その下書きを出す' do
