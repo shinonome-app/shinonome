@@ -2,19 +2,9 @@
 
 <div class="text-sm text-gray-700">
   <p>編集対象: トップページ本文（空のまま公開するとデフォルトの本文が表示されます）</p>
-  <p>
-    公開中: <%= @published&.published_at&.strftime("%Y-%m-%d %H:%M") || "なし" %>
-    <% if @published %>
-      <%= link_to "内容を見る", admin_top_page_content_version_path(@published), class: "ml-2 text-blue-700 underline hover:text-gray-900" %>
-    <% end %>
-  </p>
-  <p>
-    下書き: <%= @draft&.created_at&.strftime("%Y-%m-%d %H:%M") || "なし" %>
-    <% if @draft %>
-      <%= link_to "公開版との差分表示", admin_top_page_content_version_path(@draft, base: "published"), class: "ml-2 text-blue-700 underline hover:text-gray-900" %>
-    <% end %>
-  </p>
-  <p class="mt-1 text-gray-600">公開する前に違いを確認するには、「下書き保存」をしてから「公開版との差分表示」を開いてください。</p>
+  <p>公開中: <%= @published&.published_at&.strftime("%Y-%m-%d %H:%M") || "なし" %></p>
+  <p>下書き: <%= @draft&.created_at&.strftime("%Y-%m-%d %H:%M") || "公開版より新しい下書きはなし" %></p>
+  <p class="mt-1 text-gray-600">公開する前に違いを確認するには、「下書き保存」をしてから、変更履歴の「内容・差分表示」を開いてください。</p>
 </div>
 
 <% if @loaded_version %>
