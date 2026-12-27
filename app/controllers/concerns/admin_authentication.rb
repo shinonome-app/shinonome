@@ -2,15 +2,18 @@
 
 # 管理者のログイン状態を扱う。
 #
-# セッションには、管理者の ID、その時点の session_token、最後に操作した時刻を入れる。
+# セッションには、管理者の ID、その時点の session_token、ログインした時刻、最後に操作した時刻を入れる。
 # - session_token はリクエストのたびに DB の値と照合する。ログアウト時に更新するので、
 #   それ以前に発行された Cookie は使えなくなる（どの端末でログアウトしても、全端末のセッションが無効になる）。
 # - 最後の操作から SESSION_TIMEOUT を過ぎると、ログアウトした扱いにする。
 #   タイムアウトでは session_token を更新しないので、放置した端末のタイムアウトで使用中の端末まで切れることはない。
+# - ログインから SESSION_MAX_AGE を過ぎたときも、操作を続けていたかどうかに関係なく、ログアウトした扱いにする。
+#   盗まれた Cookie が、アクセスを続けるかぎり使われ続けることを防ぐ。ログインし直すには IdP のセッションが要る。
 module AdminAuthentication
   extend ActiveSupport::Concern
 
   SESSION_TIMEOUT = 12.hours
+  SESSION_MAX_AGE = 7.days
 
   included do
     before_action :authenticate_admin_user!
@@ -31,10 +34,10 @@ module AdminAuthentication
       return
     end
 
-    timed_out = admin_session_timed_out?
+    message = admin_session_expiry_message
     forget_admin_session
     store_admin_return_to
-    flash[:alert] = 'セッションがタイムアウトしました。もう一度ログインしてください。' if timed_out
+    flash[:alert] = message if message
     redirect_to admin_sign_in_path
   end
 
@@ -46,6 +49,7 @@ module AdminAuthentication
     user.rotate_session_token! if user.session_token.blank?
     session[:admin_user_id] = user.id
     session[:admin_session_token] = user.session_token
+    session[:admin_signed_in_at] = Time.current.to_i
     session[:admin_last_seen_at] = Time.current.to_i
     @current_admin_user = user
 
@@ -59,7 +63,7 @@ module AdminAuthentication
   end
 
   def admin_user_from_session
-    return nil if session[:admin_user_id].blank? || admin_session_timed_out?
+    return nil if session[:admin_user_id].blank? || admin_session_timed_out? || admin_session_too_old?
 
     user = Shinonome::User.find_by(id: session[:admin_user_id])
     return nil if user.nil? || user.session_token.blank?
@@ -72,9 +76,22 @@ module AdminAuthentication
     session[:admin_user_id].present? && session[:admin_last_seen_at].to_i <= SESSION_TIMEOUT.ago.to_i
   end
 
+  def admin_session_too_old?
+    session[:admin_user_id].present? && session[:admin_signed_in_at].to_i <= SESSION_MAX_AGE.ago.to_i
+  end
+
+  def admin_session_expiry_message
+    if admin_session_timed_out?
+      'セッションがタイムアウトしました。もう一度ログインしてください。'
+    elsif admin_session_too_old?
+      'ログインから一定の期間が過ぎたため、ログアウトしました。もう一度ログインしてください。'
+    end
+  end
+
   def forget_admin_session
     session.delete(:admin_user_id)
     session.delete(:admin_session_token)
+    session.delete(:admin_signed_in_at)
     session.delete(:admin_last_seen_at)
   end
 
