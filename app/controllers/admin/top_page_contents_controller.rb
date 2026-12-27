@@ -34,7 +34,10 @@ module Admin
     def load_content
       @draft = EditableContent.latest_draft_for(area_name, key)
       @published = EditableContent.latest_published_for(area_name, key)
-      @editable_content ||= EditableContent.new(value: @draft&.value || @published&.value)
+      # 本文の欄には、最後に保存したものを出す (下書きと公開のうち、あとから保存したほう)。
+      # 下書きを優先すると、公開したあとも古い下書きが出て、更新できていないように見える。
+      # そのまま「更新する」を押すと、その古い下書きが公開されてしまう。
+      @editable_content ||= EditableContent.new(value: EditableContent.latest_for(area_name, key)&.value)
       @history = EditableContent.where(area_name:, key:).order(created_at: :desc).limit(50)
     end
   end
