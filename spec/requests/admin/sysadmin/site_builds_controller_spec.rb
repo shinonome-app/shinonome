@@ -23,6 +23,14 @@ RSpec.describe Admin::Sysadmin::SiteBuildsController do
       expect(Shinonome::OperationLog.last).to have_attributes(action: 'site_build_request', user_id: user.id, user_email: user.email)
     end
 
+    it '記録できなければ、再生成も要求しない' do
+      allow(Shinonome::OperationLog).to receive(:create!).and_raise(ActiveRecord::StatementInvalid)
+
+      expect { post admin_sysadmin_site_build_path }.to raise_error(ActiveRecord::StatementInvalid)
+
+      expect(SiteBuildRequester.new.pending?).to be(false)
+    end
+
     it '要求を書き込めなかったときは記録しない' do
       allow_any_instance_of(SiteBuildRequester).to receive(:request!).and_return(false) # rubocop:disable RSpec/AnyInstance
 

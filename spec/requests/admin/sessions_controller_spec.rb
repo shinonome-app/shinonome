@@ -472,5 +472,54 @@ RSpec.describe Admin::SessionsController do
     it 'ログインしていないときのログアウトは記録しない' do
       expect { delete admin_sign_out_path }.not_to change(Shinonome::OperationLog, :count)
     end
+
+    it '記録できなければ、ログアウトもしない' do
+      idp_sign_in
+      token = user.reload.session_token
+      allow(Shinonome::OperationLog).to receive(:create!).and_raise(ActiveRecord::StatementInvalid)
+
+      expect { delete admin_sign_out_path }.to raise_error(ActiveRecord::StatementInvalid)
+
+      expect(user.reload.session_token).to eq(token)
+      get admin_works_path
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe 'ログインの回数の制限' do
+    # テスト環境のキャッシュは何も覚えない（null_store）ので、回数を数えるところだけ差し替える
+    before do
+      counter = ActiveSupport::Cache::MemoryStore.new
+      allow(Admin::SessionsController.cache_store).to receive(:increment) { |*args, **options| counter.increment(*args, **options) }
+    end
+
+    it '同じ IP アドレスから 10分間に 10回を超えると、断って記録もしない' do
+      expect do
+        10.times { idp_sign_in(email: 'stranger@example.com') }
+      end.to change(Shinonome::OperationLog, :count).by(10)
+
+      expect { idp_sign_in(email: 'stranger@example.com') }.not_to change(Shinonome::OperationLog, :count)
+      expect(response).to redirect_to(admin_sign_in_path)
+      follow_redirect!
+      expect(response.body).to include('ログインの回数が多すぎます')
+    end
+
+    it '制限のあいだは、登録されているアドレスでもログインできない' do
+      10.times { idp_sign_in(email: 'stranger@example.com') }
+
+      idp_sign_in
+      get admin_works_path
+      expect(response).to redirect_to(admin_sign_in_path)
+    end
+
+    it '10分を過ぎれば、またログインできる' do
+      10.times { idp_sign_in(email: 'stranger@example.com') }
+
+      travel 10.minutes + 1.second do
+        idp_sign_in
+        get admin_works_path
+        expect(response).to have_http_status(:ok)
+      end
+    end
   end
 end

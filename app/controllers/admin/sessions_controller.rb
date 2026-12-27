@@ -7,11 +7,13 @@ module Admin
   # ログインできるのは、IdP が確認済みとして返したメールアドレスが
   # Shinonome::User（「管理者の追加・削除」で管理）に登録されている場合だけ。
   # ADMIN_EMAIL_PATTERNS が設定されていれば、さらにそのパターンに合うアドレスに限る。
-  # どの IdP かによって扱いを変えることはしない。
   class SessionsController < Admin::ApplicationController
     skip_before_action :authenticate_admin_user!
 
     layout 'admin/session'
+
+    # IdP から戻ってくる回数を IP アドレスごとに制限する。
+    rate_limit to: 10, within: 10.minutes, only: :create, with: :reject_too_many_attempts
 
     # 操作の記録に残す、ログインさせない理由
     REJECTION_DETAILS = {
@@ -21,11 +23,7 @@ module Admin
     }.freeze
 
     # ログインボタンは /admin/auth/oidc へ POST し、そこから IdP へリダイレクトされる。
-    # フォームの送信先はリダイレクト先まで form-action で検査され、IdP がさらに別のオリジンへ
-    # リダイレクトすることもあるので、この画面だけは送信先を HTTPS のサイト全般に広げる。
-    # この画面にあるフォームはログインボタンだけで、利用者が入力した内容は表示しない。
     content_security_policy only: :new do |policy|
-      # 開発環境では、手元で動かしている IdP（http://localhost）も使えるようにする
       policy.form_action :self, 'https:', *('http:' if Rails.env.development?)
     end
 
@@ -53,9 +51,11 @@ module Admin
 
     # DELETE /admin/sign_out
     def destroy
-      user = current_admin_user
-      sign_out_admin
-      record_operation('logout', user:) if user
+      # 先に記録する。記録できなければログアウトせず、ログアウトできなければ記録を取り消す
+      Shinonome::User.transaction do
+        record_operation('logout') if current_admin_user
+        sign_out_admin
+      end
       redirect_to admin_sign_in_path, status: :see_other
     end
 
@@ -93,6 +93,11 @@ module Admin
       when :not_registered
         "#{email} は管理者として登録されていません。別のアカウントでログインするか、ほかの管理者に登録を依頼してください。"
       end
+    end
+
+    def reject_too_many_attempts
+      logger.warn "Admin login rate limited: #{request.remote_ip}"
+      redirect_to admin_sign_in_path, alert: 'ログインの回数が多すぎます。しばらく待ってから、もう一度お試しください。'
     end
 
     def reject(email, reason)
