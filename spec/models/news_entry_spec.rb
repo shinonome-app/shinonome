@@ -26,4 +26,23 @@ RSpec.describe NewsEntry do
         .to eq([same_day_second, same_day_first, older])
     end
   end
+
+  describe '#page_filename' do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:news_entry) { build(:news_entry, published_on: Date.new(2026, 8, 23)) }
+
+    it '今年の記事は soramoyouindex.html に載る (現行サイトと同じ)' do
+      expect(news_entry.page_filename(Date.new(2026, 12, 31))).to eq('soramoyouindex.html')
+    end
+
+    it '年が変わると、前の年の記事は年別のページへ移る' do
+      expect(news_entry.page_filename(Date.new(2027, 1, 1))).to eq('soramoyou2026.html')
+    end
+
+    it '日付を渡さなければ今日で判断する' do
+      travel_to(Time.zone.local(2026, 12, 31, 12)) { expect(news_entry.page_filename).to eq('soramoyouindex.html') }
+      travel_to(Time.zone.local(2027, 1, 1, 0, 5)) { expect(news_entry.page_filename).to eq('soramoyou2026.html') }
+    end
+  end
 end

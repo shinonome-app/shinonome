@@ -126,6 +126,19 @@ RSpec.describe NatsuzoraContext::TopBuilder do
         expect(context['topics'].length).to be >= 1
         expect(context['topics'].first).to include('id', 'title', 'published_on', 'year')
       end
+
+      it '今年の記事は soramoyouindex.html へ、過去の年の記事は年別のページへリンクさせる' do
+        NewsEntry.delete_all
+        this_year = create(:news_entry, flag: true, published_on: Time.zone.today)
+        last_year = create(:news_entry, flag: true, published_on: Time.zone.today.prev_year)
+
+        expect(context['topics'].map { |topic| topic.slice('page', 'anchor') }).to eq(
+          [
+            { 'page' => 'soramoyouindex.html', 'anchor' => this_year.anchor },
+            { 'page' => "soramoyou#{last_year.published_on.year}.html", 'anchor' => last_year.anchor }
+          ]
+        )
+      end
     end
 
     it 'produces context that passes contract validation' do
