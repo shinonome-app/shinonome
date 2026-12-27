@@ -2,18 +2,41 @@
 
 <div class="text-sm text-gray-700">
   <p>編集対象: トップページ本文（空のまま公開するとデフォルトの本文が表示されます）</p>
-  <p>公開中: <%= @published&.published_at&.strftime("%Y-%m-%d %H:%M") || "なし" %></p>
-  <p>下書き: <%= @draft&.created_at&.strftime("%Y-%m-%d %H:%M") || "なし" %></p>
+  <p>
+    公開中: <%= @published&.published_at&.strftime("%Y-%m-%d %H:%M") || "なし" %>
+    <% if @published %>
+      <%= link_to "内容を見る", admin_top_page_content_version_path(@published), class: "ml-2 text-blue-700 underline hover:text-gray-900" %>
+    <% end %>
+  </p>
+  <p>
+    下書き: <%= @draft&.created_at&.strftime("%Y-%m-%d %H:%M") || "なし" %>
+    <% if @draft %>
+      <%= link_to "公開版との差分表示", admin_top_page_content_version_path(@draft, base: "published"), class: "ml-2 text-blue-700 underline hover:text-gray-900" %>
+    <% end %>
+  </p>
+  <p class="mt-1 text-gray-600">公開する前に違いを確認するには、「下書き保存」をしてから「公開版との差分表示」を開いてください。</p>
 </div>
+
+<% if @loaded_version %>
+  <div class="mt-4 text-sm text-sky-950 bg-sky-100 border border-sky-300 rounded p-3" data-loaded-version="<%= @loaded_version.id %>">
+    <p class="font-semibold">
+      <%= @loaded_version.created_at.strftime("%Y-%m-%d %H:%M") %> に保存した版（<%= @loaded_version.published? ? "公開" : "下書き" %>）を、本文の欄に読み込みました。
+    </p>
+    <p>
+      まだ保存も公開もされていません。「更新する」を押すと、この内容が新しい版として公開されます。
+      やめるときは <%= link_to "読み込む前の内容に戻す", edit_admin_top_page_content_path, class: "text-blue-700 underline hover:text-gray-900" %> を押してください。
+    </p>
+  </div>
+<% end %>
 
 <details class="mt-4 text-sm text-gray-700 border border-gray-200 rounded p-3">
   <summary class="cursor-pointer font-semibold">テンプレートの書き方</summary>
   <div class="mt-2 space-y-2">
     <p>
-      不要なデータを出力させないために、テンプレート内の本文はnatsuzora記法という独自記法を使います。
-      HTMLはそのまま記述できます（管理者の入力は無加工で公開ページに出力されるため注意してください）。
+      テンプレート内の本文は独自記法を使います。
+      HTMLはそのまま記述できます。編集した内容が無加工で公開ページに出力されるため、セキュリティ等に注意してください。
     </p>
-    <p><code class="text-red-500">{[ ... ]}</code>と書かれている部分はnatsuzora専用の特殊記法です。</p>
+    <p><code class="text-red-500">{[ ... ]}</code>と書かれている部分は専用の特殊記法です。</p>
     <ul class="list-disc ml-5 space-y-1">
       <li><code class="text-red-500">{[ 変数 ]}</code> — 変数の値をHTMLエスケープして出力</li>
       <li><code class="text-red-500">{[#each new_works as work]} ... {[ work.title ]} ... {[/each]}</code> — 繰り返しと変数出力</li>
@@ -42,7 +65,7 @@
   <%= form_with model: @editable_content, url: admin_top_page_content_path, method: :post,
                 authenticity_token: form_authenticity_token do |form| %>
     <% errors = @editable_content.errors %>
-    <%= render(Admin::SnmTextAreaComponent.new(form:, name: :value, label: "本文（natsuzoraテンプレート）", rows: 30, errors:)) %>
+    <%= render(Admin::SnmTextAreaComponent.new(form:, name: :value, label: "本文（テンプレート）", rows: 30, errors:)) %>
 
     <div class="mt-4 flex gap-3">
       <%= render(Admin::SubmitComponent.new(form:, name: "draft", value: "下書き保存")) %>
@@ -70,15 +93,24 @@
           <th class="text-left p-2">状態</th>
           <th class="text-left p-2">公開日時</th>
           <th class="text-left p-2">内容</th>
+          <th class="text-left p-2">操作</th>
         </tr>
       </thead>
       <tbody>
         <% @history.each do |content| %>
           <tr class="border-t">
             <td class="p-2"><%= content.created_at.strftime("%Y-%m-%d %H:%M") %></td>
-            <td class="p-2"><%= content.status == "published" ? "公開" : "下書き" %></td>
+            <td class="p-2 whitespace-nowrap">
+              <%= content.status == "published" ? "公開" : "下書き" %>
+              <% if content == @published %>
+                <span class="ml-1 px-1 rounded bg-green-100 text-green-900 text-xs">公開中</span>
+              <% end %>
+            </td>
             <td class="p-2"><%= content.published_at&.strftime("%Y-%m-%d %H:%M") || "-" %></td>
             <td class="p-2"><%= truncate(content.value.to_s, length: 120) %></td>
+            <td class="p-2 whitespace-nowrap">
+              <%= link_to "内容・差分表示", admin_top_page_content_version_path(content), class: "text-blue-700 underline hover:text-gray-900" %>
+            </td>
           </tr>
         <% end %>
       </tbody>

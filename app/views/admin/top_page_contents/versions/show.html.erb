@@ -1,0 +1,54 @@
+<%= snm_headline h: 'h1' do %>トップページHTML: 保存した版<% end %>
+
+<div class="text-sm text-gray-700">
+  <p>保存した日時: <%= @version.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+  <p>
+    状態: <%= @version.published? ? "公開" : "下書き" %>
+    <% if @version.currently_published? %>
+      <span class="ml-1 px-1 rounded bg-green-100 text-green-900 text-xs">公開中</span>
+    <% end %>
+  </p>
+  <p>公開した日時: <%= @version.published_at&.strftime("%Y-%m-%d %H:%M") || "-" %></p>
+</div>
+
+<div class="mt-4 flex gap-4 text-sm">
+  <%= link_to "編集画面に戻る", edit_admin_top_page_content_path, class: "text-blue-700 underline hover:text-gray-900" %>
+  <%= link_to "この版を編集画面の本文に読み込む", edit_admin_top_page_content_path(version_id: @version.id),
+              class: "text-blue-700 underline hover:text-gray-900 font-semibold" %>
+</div>
+<p class="mt-1 text-sm text-gray-600">
+  読み込んだだけでは公開されません。編集画面で「更新する」を押すと、この版の内容が新しい版として公開されます（過去の版は消えません）。
+</p>
+
+<div class="mt-8">
+  <%= snm_headline h: 'h2' do %>差分<% end %>
+  <div class="mt-2 flex gap-4 text-sm">
+    <% { "published" => "公開版との差分", "previous" => "1つ前の版との差分" }.each do |kind, label| %>
+      <% if kind == @base_kind %>
+        <span class="font-semibold border-b-2 border-gray-800"><%= label %></span>
+      <% else %>
+        <%= link_to label, admin_top_page_content_version_path(@version, base: kind), class: "text-blue-700 underline hover:text-gray-900" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="mt-3">
+    <% if @base.nil? %>
+      <p class="text-sm text-gray-700">
+        <%= @base_kind == "previous" ? "これより前に保存した版はありません。" : "公開版はありません。" %>
+      </p>
+    <% elsif @base == @version %>
+      <p class="text-sm text-gray-700">この版が公開版です。</p>
+    <% else %>
+      <p class="text-sm text-gray-600">
+        <%= @base.created_at.strftime("%Y-%m-%d %H:%M") %> に保存した版（<%= @base_kind == "previous" ? "1つ前の版" : "公開版" %>）から、この版でどう変わるかを示します。
+      </p>
+      <div class="mt-2"><%= render(Admin::LineDiffComponent.new(diff: @diff)) %></div>
+    <% end %>
+  </div>
+</div>
+
+<div class="mt-8">
+  <%= snm_headline h: 'h2' do %>この版の全文<% end %>
+  <pre class="mt-2 p-2 border border-gray-200 rounded text-xs font-mono whitespace-pre-wrap break-all max-h-[40rem] overflow-y-auto"><%= @version.value %></pre>
+</div>

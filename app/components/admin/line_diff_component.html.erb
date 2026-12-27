@@ -1,0 +1,26 @@
+<% if diff.changed? %>
+  <p class="text-sm text-gray-700">
+    増えた行: <span class="font-semibold text-green-800"><%= diff.added_count %></span>
+    ／ 消えた行: <span class="font-semibold text-red-800"><%= diff.removed_count %></span>
+    <span class="text-gray-500">（変わった行は、消えた行と増えた行の組として出ます）</span>
+  </p>
+  <% diff.hunks.each_with_index do |hunk, index| %>
+    <% if index.positive? %>
+      <div class="text-center text-gray-400 text-xs my-1" aria-hidden="true">⋮</div>
+    <% end %>
+    <table class="w-full border border-gray-200 text-xs font-mono mt-2">
+      <tbody>
+        <% hunk.each do |line| %>
+          <tr class="<%= row_class(line) %>" data-diff-line="<%= line.kind %>">
+            <td class="w-12 px-1 text-right text-gray-400 select-none align-top"><%= line.old_number %></td>
+            <td class="w-12 px-1 text-right text-gray-400 select-none align-top"><%= line.new_number %></td>
+            <td class="w-4 px-1 text-center select-none align-top"><%= sign(line) %></td>
+            <td class="px-1 whitespace-pre-wrap break-all"><%= line.text %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% else %>
+  <p class="text-sm text-gray-700">差分はありません。</p>
+<% end %>

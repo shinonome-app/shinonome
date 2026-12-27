@@ -51,6 +51,39 @@ RSpec.describe EditableContent do
     end
   end
 
+  describe '#previous_version' do
+    it '同じ場所で、この版の直前に保存された版を返す' do
+      oldest = create(:editable_content, area_name: 'versions', key: 'main', created_at: 3.days.ago)
+      middle = create(:editable_content, area_name: 'versions', key: 'main', status: 'published', created_at: 2.days.ago)
+      newest = create(:editable_content, area_name: 'versions', key: 'main', created_at: 1.day.ago)
+
+      expect(newest.previous_version).to eq(middle)
+      expect(middle.previous_version).to eq(oldest)
+      expect(oldest.previous_version).to be_nil
+    end
+
+    it '同じ時刻に保存された版は、id の小さいほうを前とする' do
+      at = 1.day.ago
+      first = create(:editable_content, area_name: 'versions', key: 'main', created_at: at)
+      second = create(:editable_content, area_name: 'versions', key: 'main', created_at: at)
+
+      expect(second.previous_version).to eq(first)
+      expect(first.previous_version).to be_nil
+    end
+  end
+
+  describe '#currently_published?' do
+    it '公開した版のうち、いちばん新しいものだけが公開中' do
+      older = create(:editable_content, area_name: 'versions', key: 'main', status: 'published', published_at: 2.days.ago)
+      current = create(:editable_content, area_name: 'versions', key: 'main', status: 'published', published_at: 1.day.ago)
+      draft = create(:editable_content, area_name: 'versions', key: 'main', status: 'draft')
+
+      expect(current).to be_currently_published
+      expect(older).not_to be_currently_published
+      expect(draft).not_to be_currently_published
+    end
+  end
+
   describe '.latest_draft_for' do
     it 'returns the most recent draft content for the specified area_name and key' do
       latest_draft = create(:editable_content, area_name: 'info', key: 'main', status: 'draft', created_at: Time.zone.now)
