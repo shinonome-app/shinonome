@@ -72,9 +72,7 @@ module Shinonome
         buf << {
           id: row[0],
           username: row[1],
-          old_password: row[2],
           email: "dummy-#{row[0]}@example.jp"
-          # encrypted_password: SecureRandom.hex(5),
         }
       end
       Shinonome::User.insert_all(buf)
