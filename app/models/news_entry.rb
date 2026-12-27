@@ -29,4 +29,15 @@ class NewsEntry < ApplicationRecord
   def anchor
     format('%06d', id)
   end
+
+  # この記事が載っているページのファイル名。現行サイトと同じく、今年の記事は soramoyouindex.html に、
+  # 過去の年の記事は soramoyouYYYY.html にある (旧システムの update_main.php)。年が変わると、
+  # 前の年の記事は年別のページへ移る。komadome-rs の site_paths::soramoyou_page_filename と同じ規則。
+  def page_filename(today = Time.zone.today)
+    current_year?(today) ? 'soramoyouindex.html' : "soramoyou#{published_on.year}.html"
+  end
+
+  def current_year?(today = Time.zone.today)
+    published_on.year == today.year
+  end
 end

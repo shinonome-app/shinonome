@@ -11,7 +11,9 @@ new_works: []{
 new_works_published_on: scalar
 page_title: scalar
 topics: []{
+  anchor: scalar
   id: scalar
+  page: scalar
   published_on: scalar
   title: scalar
   year: scalar

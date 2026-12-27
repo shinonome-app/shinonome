@@ -73,6 +73,7 @@ module NatsuzoraContext
     def build_topic(topic)
       {
         'id' => topic.id,
+        'page' => topic.page_filename,
         'anchor' => topic.anchor,
         'title' => topic.title,
         'published_on' => topic.published_on.to_s,
