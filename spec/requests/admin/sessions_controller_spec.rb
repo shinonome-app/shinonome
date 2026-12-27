@@ -427,4 +427,50 @@ RSpec.describe Admin::SessionsController do
       expect(user.reload.session_token).to eq(token)
     end
   end
+
+  describe '操作の記録' do
+    it 'ログインを記録する' do
+      expect { idp_sign_in }.to change(Shinonome::OperationLog, :count).by(1)
+
+      expect(Shinonome::OperationLog.last).to have_attributes(
+        action: 'login', user_id: user.id, user_email: 'taro@example.com', remote_ip: '127.0.0.1'
+      )
+    end
+
+    it '登録されていないアドレスでのログインを、断った理由とともに記録する' do
+      expect { idp_sign_in(email: 'stranger@example.com') }.to change(Shinonome::OperationLog, :count).by(1)
+
+      expect(Shinonome::OperationLog.last).to have_attributes(
+        action: 'login_rejected', user_id: nil, user_email: 'stranger@example.com', detail: '管理者として登録されていない'
+      )
+    end
+
+    it 'IdP が確認していないアドレスでのログインは、アドレスなしで記録する' do
+      idp_sign_in(email_verified: false)
+
+      expect(Shinonome::OperationLog.last).to have_attributes(
+        action: 'login_rejected', user_id: nil, user_email: nil, detail: 'メールアドレスが確認されていない'
+      )
+    end
+
+    it 'パターンに合わないアドレスでのログインを記録する' do
+      Rails.configuration.x.admin_email_patterns = ['*@aozora.gr.jp']
+      idp_sign_in
+
+      expect(Shinonome::OperationLog.last).to have_attributes(
+        action: 'login_rejected', user_email: 'taro@example.com', detail: '許可していないアドレス'
+      )
+    end
+
+    it 'ログアウトを記録する' do
+      idp_sign_in
+
+      expect { delete admin_sign_out_path }.to change(Shinonome::OperationLog, :count).by(1)
+      expect(Shinonome::OperationLog.last).to have_attributes(action: 'logout', user_id: user.id, user_email: 'taro@example.com')
+    end
+
+    it 'ログインしていないときのログアウトは記録しない' do
+      expect { delete admin_sign_out_path }.not_to change(Shinonome::OperationLog, :count)
+    end
+  end
 end

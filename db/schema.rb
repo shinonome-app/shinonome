@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -141,6 +141,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000000) do
     t.boolean "flag", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "operation_logs", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "user_email"
+    t.string "action", null: false
+    t.text "detail"
+    t.string "remote_ip"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_operation_logs_on_created_at"
+    t.index ["user_id"], name: "index_operation_logs_on_user_id"
   end
 
   create_table "original_book_secrets", force: :cascade do |t|

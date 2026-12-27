@@ -6,6 +6,7 @@ module Admin
     LIST_LIMIT = 50
 
     include AdminAuthentication
+    include OperationLogging
 
     add_flash_types :success
   end

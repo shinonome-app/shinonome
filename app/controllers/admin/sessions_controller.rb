@@ -13,6 +13,13 @@ module Admin
 
     layout 'admin/session'
 
+    # 操作の記録に残す、ログインさせない理由
+    REJECTION_DETAILS = {
+      unverified: 'メールアドレスが確認されていない',
+      not_allowed: '許可していないアドレス',
+      not_registered: '管理者として登録されていない'
+    }.freeze
+
     # ログインボタンは /admin/auth/oidc へ POST し、そこから IdP へリダイレクトされる。
     # フォームの送信先はリダイレクト先まで form-action で検査され、IdP がさらに別のオリジンへ
     # リダイレクトすることもあるので、この画面だけは送信先を HTTPS のサイト全般に広げる。
@@ -36,16 +43,19 @@ module Admin
       return head :not_found if auth.nil?
 
       email = login_email(auth)
-      rejection = rejection_message(email)
-      return reject(email, rejection) if rejection
+      reason = rejection_reason(email)
+      return reject(email, reason) if reason
 
       return_to = sign_in_admin(Shinonome::User.find_for_login(email))
+      record_operation('login')
       redirect_to return_to || admin_path
     end
 
     # DELETE /admin/sign_out
     def destroy
+      user = current_admin_user
       sign_out_admin
+      record_operation('logout', user:) if user
       redirect_to admin_sign_in_path, status: :see_other
     end
 
@@ -64,19 +74,31 @@ module Admin
     end
 
     # ログインさせない理由。ログインできるなら nil
-    def rejection_message(email)
+    def rejection_reason(email)
       if email.blank?
-        'このアカウントのメールアドレスは確認されていないため、ログインできません。'
+        :unverified
       elsif !Shinonome::User.email_allowed?(email)
-        "#{email} ではログインできません。#{Shinonome::User.allowed_email_patterns.join('、')} のアドレスのアカウントでログインしてください。"
+        :not_allowed
       elsif Shinonome::User.find_for_login(email).nil?
+        :not_registered
+      end
+    end
+
+    def rejection_message(reason, email)
+      case reason
+      when :unverified
+        'このアカウントのメールアドレスは確認されていないため、ログインできません。'
+      when :not_allowed
+        "#{email} ではログインできません。#{Shinonome::User.allowed_email_patterns.join('、')} のアドレスのアカウントでログインしてください。"
+      when :not_registered
         "#{email} は管理者として登録されていません。別のアカウントでログインするか、ほかの管理者に登録を依頼してください。"
       end
     end
 
-    def reject(email, message)
+    def reject(email, reason)
       logger.warn "Admin login rejected: #{email.presence || '(no verified email)'}"
-      redirect_to admin_sign_in_path, alert: message
+      record_operation('login_rejected', detail: REJECTION_DETAILS.fetch(reason), user: nil, email:)
+      redirect_to admin_sign_in_path, alert: rejection_message(reason, email)
     end
   end
 end

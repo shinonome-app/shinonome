@@ -1,0 +1,14 @@
+<%= render(
+      Admin::SnmTableComponent.new(
+        header: @header,
+        body: @operation_logs.map do |operation_log|
+          [
+            I18n.l(operation_log.created_at),
+            operation_log.user_email,
+            operation_log.action_name,
+            operation_log.detail,
+            operation_log.remote_ip
+          ]
+        end
+      )
+    ) %>
