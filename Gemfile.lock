@@ -501,6 +501,7 @@ DEPENDENCIES
   capybara (>= 3.26)
   csv
   debug
+  diff-lcs
   dotenv-rails
   erb_lint (> 0.3.0)
   factory_bot_rails

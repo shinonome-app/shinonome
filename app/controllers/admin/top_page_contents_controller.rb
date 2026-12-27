@@ -2,7 +2,12 @@
 
 module Admin
   class TopPageContentsController < Admin::ApplicationController
+    include TopPageContentEditing
+
+    # version_id があれば、その版を本文の欄に読み込む (過去の版に戻すとき)。
+    # 読み込むだけで、保存も公開もしない。
     def edit
+      load_version if params[:version_id].present?
       load_content
     end
 
@@ -19,26 +24,9 @@ module Admin
 
     private
 
-    def area_name
-      'top'
-    end
-
-    def key
-      'main'
-    end
-
-    def content_params
-      params.fetch(:editable_content, {}).permit(:value)
-    end
-
-    def load_content
-      @draft = EditableContent.latest_draft_for(area_name, key)
-      @published = EditableContent.latest_published_for(area_name, key)
-      # 本文の欄には、最後に保存したものを出す (下書きと公開のうち、あとから保存したほう)。
-      # 下書きを優先すると、公開したあとも古い下書きが出て、更新できていないように見える。
-      # そのまま「更新する」を押すと、その古い下書きが公開されてしまう。
-      @editable_content ||= EditableContent.new(value: EditableContent.latest_for(area_name, key)&.value)
-      @history = EditableContent.where(area_name:, key:).order(created_at: :desc).limit(50)
+    def load_version
+      @loaded_version = versions.find(params[:version_id])
+      @editable_content = EditableContent.new(value: @loaded_version.value)
     end
   end
 end

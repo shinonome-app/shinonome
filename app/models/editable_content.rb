@@ -40,6 +40,18 @@ class EditableContent < ApplicationRecord
     draft.where(area_name:, key:).order(created_at: :desc).first
   end
 
+  # 同じ場所 (area_name と key) で、この版の直前に保存された版。最初の版なら nil
+  def previous_version
+    self.class.where(area_name:, key:)
+        .where('created_at < :at OR (created_at = :at AND id < :id)', at: created_at, id:)
+        .order(created_at: :desc, id: :desc).first
+  end
+
+  # いまサイトに出ている版か (公開した版のうち、いちばん新しいもの)
+  def currently_published?
+    published? && self.class.latest_published_for(area_name, key) == self
+  end
+
   private
 
   def set_published_at
