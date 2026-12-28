@@ -66,6 +66,9 @@ USER 1000:1000
 ARG GIT_SHA
 ENV SKYLIGHT_DEPLOY_GIT_SHA=$GIT_SHA
 
+# Prepares the database (runs pending migrations) when the command is the server
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
 EXPOSE 3000
 ## CMD ["./bin/rails", "server"]
 CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
