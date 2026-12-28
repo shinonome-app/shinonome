@@ -1,0 +1,10 @@
+#!/bin/bash -e
+
+# Apply pending migrations before the server starts. A deploy boots the new
+# container and waits until it answers, so the schema is in place before
+# requests reach the new code. Other commands (console, rake tasks) skip this.
+if [ "$1" = "./bin/rails" ] && [ "$2" = "server" ]; then
+  ./bin/rails db:prepare
+fi
+
+exec "$@"
