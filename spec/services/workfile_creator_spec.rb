@@ -144,6 +144,54 @@ RSpec.describe WorkfileCreator do
     end
   end
 
+  describe 'テキストの変換' do
+    let(:service) { WorkfileCreator.new }
+    let(:text_file) do
+      file = StringIO.new(File.binread('spec/fixtures/text/01jo.txt'))
+      file.define_singleton_method(:original_filename) { '01jo.txt' }
+      file
+    end
+
+    def files_of(workfile)
+      Dir.children(File.dirname(workfile.filesystem.path))
+    end
+
+    after do
+      Workfile.find_each { |w| FileUtils.rm_rf(File.dirname(w.filesystem.path)) }
+    end
+
+    it 'テキストを HTML の種別で登録すると、変換した HTML だけが残り、サイズはその HTML のもの' do
+      result = service.create(valid_params.merge(filetype_id: 9), text_file)
+
+      expect(result).to be_success
+      workfile = result.workfile.reload
+      expect(workfile.filename).to eq("#{work.id}_#{workfile.id}.html")
+      expect(files_of(workfile)).to eq([workfile.filename])
+      expect(workfile.filesize).to eq(File.size(workfile.filesystem.path))
+    end
+
+    it 'テキストを ZIP 圧縮で登録すると、変換した ZIP だけが残り、サイズはその ZIP のもの' do
+      result = service.create(valid_params.merge(filetype_id: 1, compresstype_id: 2), text_file)
+
+      expect(result).to be_success
+      workfile = result.workfile.reload
+      expect(workfile.filename).to eq("#{work.id}_ruby_#{workfile.id}.zip")
+      expect(files_of(workfile)).to eq([workfile.filename])
+      expect(workfile.filesize).to eq(File.size(workfile.filesystem.path))
+    end
+
+    it '登録済みのファイルをテキストで差し替えても、変換したファイルだけが残る' do
+      workfile = service.create(valid_params.merge(filetype_id: 9), text_file).workfile
+      text_file.rewind
+
+      result = service.update(workfile, {}, text_file)
+
+      expect(result).to be_success
+      expect(files_of(workfile.reload)).to eq([workfile.filename])
+      expect(workfile.filesize).to eq(File.size(workfile.filesystem.path))
+    end
+  end
+
   describe '#update' do
     let(:service) { WorkfileCreator.new }
     let!(:workfile) { create(:workfile, valid_params.merge(filename: 'original.zip')) }

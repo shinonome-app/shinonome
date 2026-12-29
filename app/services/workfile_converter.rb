@@ -51,13 +51,7 @@ class WorkfileConverter
 
         return Result.new(converted: false, workfile:) unless success && File.exist?(dest_file)
 
-        # ファイル名を更新
-        workfile.filename = new_filename
-
-        # HTMLファイルを新しいパスにコピー
-        FileUtils.cp(dest_file, workfile.filesystem.path)
-
-        workfile.save!
+        replace_source(workfile, new_filename, dest_file)
       rescue StandardError => _e
         return Result.new(converted: false, workfile:)
       end
@@ -88,18 +82,25 @@ class WorkfileConverter
         return Result.new(converted: false, workfile:)
       end
 
-      # ファイル名を更新
-      workfile.filename = new_filename
-
-      # ZIPファイルを新しいパスにコピー
-      FileUtils.cp(dest_file, workfile.filesystem.path)
-
-      workfile.save!
+      replace_source(workfile, new_filename, dest_file)
     end
 
     Result.new(converted: true, workfile:)
   rescue StandardError => _e
     Result.new(converted: false, workfile:)
+  end
+
+  # 元のテキストを、変換したファイルに置き換える。
+  # ファイル名とサイズを変換後のものにし、元のテキストは保存先に残さない
+  def replace_source(workfile, new_filename, converted_file)
+    source_path = workfile.filesystem.path
+
+    workfile.filename = new_filename
+    FileUtils.cp(converted_file, workfile.filesystem.path)
+    workfile.filesize = File.size(workfile.filesystem.path)
+    workfile.save!
+
+    FileUtils.rm_f(source_path)
   end
 
   # 結果返却用
