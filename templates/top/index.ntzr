@@ -59,7 +59,7 @@
             <input type="button" onclick="se(2)" value="bing" class="my-1 rounded bg-gray-200 hover:bg-gray-300 border border-slate-500 text-sm w-16 h-6">
             <!--<input type="button" onclick="se(3)" value="Naver">-->
             <!--<input type="button" onclick="se(4)" value="Baidu">-->
-            <input type="button" onclick="se(5)" value="goo" class="my-1 rounded bg-gray-200 hover:bg-gray-300 border border-slate-500 text-sm w-16 h-6">
+            <!--<input type="button" onclick="se(5)" value="goo">-->
             <!--<input type="button" onclick="se(6)" value="Yahoo!">-->
           </form>
         </div>
