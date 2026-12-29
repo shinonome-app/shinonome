@@ -4,11 +4,10 @@
   <%= form.hidden_field :body %>
   <%= form.hidden_field :cc_flag %>
 
-  <%= snm_headline h: 'h3' do %>耕作員ID<% end %>
+  <%= snm_headline h: 'h3' do %>耕作員<% end %>
   <div class="bg-ab_bg_gray p-4">
-    <p>
-      <%= admin_mail_secret.worker_id %>
-    </p>
+    <p>ID: <%= admin_mail_secret.worker_id %></p>
+    <p>名前: <%= admin_mail_secret.worker&.name %></p>
     <% if admin_mail_secret.email %>
     <p>email: <%= admin_mail_secret.email %></p>
     <% end %>
