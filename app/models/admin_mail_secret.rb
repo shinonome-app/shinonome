@@ -18,6 +18,9 @@
 #  index_admin_mail_secrets_on_worker_id  (worker_id)
 #
 class AdminMailSecret < ApplicationRecord
+  # 存在しないIDのエラーはvalid_emailで出すので、ここでは必須にしない
+  belongs_to :worker, optional: true
+
   enum :cc_flag, {
     not_cc: 0,
     cc_reception: 1
