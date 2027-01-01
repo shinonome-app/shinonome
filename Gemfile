@@ -73,7 +73,6 @@ gem 'gimei'
 gem 'skylight'
 
 gem 'csv'
-gem 'nkf'
 
 # ZIP read/write (Workfile, CsvCreator etc.)
 # 3.4+ prevents extracting entries outside the destination directory
