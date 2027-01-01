@@ -16,6 +16,34 @@ RSpec.describe Kana do
         expect(Kana.convert_sortkey('ジュウシマツ')).to eq 'しゆうしまつ'
         expect(Kana.convert_sortkey('雨はー降ってる？')).to eq 'はあつてる'
       end
+
+      it '「ヴ」と「ゔ」は「う」にする' do
+        expect(Kana.convert_sortkey('ヴェニスにしす')).to eq 'うえにすにしす'
+        expect(Kana.convert_sortkey('ダニューヴのはなよめ')).to eq 'たにゆううのはなよめ'
+        expect(Kana.convert_sortkey('ゔぇにす')).to eq 'うえにす'
+      end
+
+      it '半角カタカナは取り除く' do
+        expect(Kana.convert_sortkey('ｶﾞｰﾄﾞとあめ')).to eq 'とあめ'
+      end
+
+      it '文字を合成していない濁音 (NFD) は、清音にする' do
+        expect(Kana.convert_sortkey("か\u3099き\u3099")).to eq 'かき'
+      end
+    end
+
+    context '空の値が与えられた場合' do
+      it '空文字列を返す' do
+        expect(Kana.convert_sortkey(nil)).to eq ''
+        expect(Kana.convert_sortkey('')).to eq ''
+      end
+    end
+
+    it '引数の文字列を書き換えない' do
+      kana = +'ジュウシマツ'
+      Kana.convert_sortkey(kana)
+
+      expect(kana).to eq 'ジュウシマツ'
     end
   end
 

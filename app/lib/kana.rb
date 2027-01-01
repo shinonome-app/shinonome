@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'nkf'
-
 # Handling Kana characters and Kana columns
 class Kana
   class Error < StandardError
@@ -96,9 +94,10 @@ class Kana
   end
 
   def self.convert_sortkey(kana)
-    str = NKF.nkf('--hiragana -w', kana.to_s).dup
+    # 全角カタカナをひらがなにする。「ヴ」は「ゔ」になり、次の tr で「う」になる
+    str = kana.to_s.tr('ァ-ヴ', 'ぁ-ゔ')
     str.tr!(
-      'ヴがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉっゃゅょゎ',
+      'ゔがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉっゃゅょゎ',
       'うかきくけこさしすせそたちつてとはひふへほはひふへほあいうえおつやゆよわ'
     )
     str.gsub!(/([あかさたなはまやらわ])ー/) { "#{Regexp.last_match(1)}あ" }
